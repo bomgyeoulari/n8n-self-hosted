@@ -1,0 +1,46 @@
+# 사용법: 이 파일을 저장소 루트의 .github/workflows/healthcare-brief-daily.yml 로 옮기면 활성화됩니다.
+# Settings > Secrets and variables > Actions 에 GEMINI_API_KEY(필수), GOOGLE_SA_JSON(선택) 시크릿과
+# GEMINI_MODEL, GDOC_ARCHIVE_IDS, DASHBOARD_URL(선택) 변수를 등록하세요.
+name: healthcare-brief-daily
+on:
+  schedule:
+    - cron: '47 21 * * *'   # 매일 06:47 KST (UTC 21:47)
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: 'am(정기) 또는 manual(수시)'
+        type: choice
+        options: [am, manual]
+        default: manual
+permissions:
+  contents: write
+concurrency:
+  group: healthcare-brief
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r healthcare-brief/scripts/requirements.txt
+      - name: 브리핑 작성
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GDOC_ARCHIVE_IDS: ${{ vars.GDOC_ARCHIVE_IDS }}
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+        run: |
+          if [ -n "$GOOGLE_SA_JSON" ]; then printf '%s' "$GOOGLE_SA_JSON" > "$RUNNER_TEMP/sa.json"; export GOOGLE_SERVICE_ACCOUNT_FILE="$RUNNER_TEMP/sa.json"; fi
+          python3 healthcare-brief/scripts/run_daily.py --edition "${{ github.event.inputs.edition || 'am' }}"
+      - name: 결과 커밋
+        run: |
+          git config user.name "healthcare-brief-bot"
+          git config user.email "healthcare-brief-bot@users.noreply.github.com"
+          git add healthcare-brief/dashboard healthcare-brief/out
+          git commit -m "brief: $(TZ=Asia/Seoul date +%F_%H%M)" || echo "변경 없음"
+          git push

@@ -1,0 +1,39 @@
+{
+  "name": "헬스케어 규제 데일리 (Gemini)",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [ { "field": "cronExpression", "expression": "47 6 * * *" } ] } },
+      "name": "매일 06:47",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": { "httpMethod": "POST", "path": "healthcare-brief-update", "responseMode": "onReceived", "options": { "allowedOrigins": "*" } },
+      "name": "지금 업데이트 웹훅",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 240],
+      "webhookId": "healthcare-brief-update"
+    },
+    {
+      "parameters": { "command": "cd /home/node/healthcare-brief && python3 scripts/run_daily.py --edition am" },
+      "name": "오전판 작성",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [280, 0]
+    },
+    {
+      "parameters": { "command": "cd /home/node/healthcare-brief && python3 scripts/run_daily.py --edition manual" },
+      "name": "수시판 작성",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [280, 240]
+    }
+  ],
+  "connections": {
+    "매일 06:47": { "main": [ [ { "node": "오전판 작성", "type": "main", "index": 0 } ] ] },
+    "지금 업데이트 웹훅": { "main": [ [ { "node": "수시판 작성", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "timezone": "Asia/Seoul", "executionOrder": "v1" }
+}

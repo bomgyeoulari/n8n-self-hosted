@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HealthcareBriefingEdition",
+  "description": "헬스케어 규제 데일리 대시보드의 한 판(edition). 마크업: **굵게**, [[표시|https://링크]]",
+  "type": "object",
+  "required": ["id", "date", "edition", "label", "createdAt", "data"],
+  "properties": {
+    "id": { "type": "string", "description": "YYYY-MM-DD-edition (예: 2026-11-25-am, 2026-11-25-manual-1420)" },
+    "date": { "type": "string", "description": "YYYY-MM-DD (KST)" },
+    "edition": { "type": "string", "description": "am | pm | manual-HHMM" },
+    "label": { "type": "string", "description": "예: 오전판 06:47, 수시 14:20" },
+    "createdAt": { "type": "string", "description": "ISO 8601, +09:00 (예: 2026-11-25T06:52:00+09:00)" },
+    "data": {
+      "type": "object",
+      "required": ["date", "edition", "headline", "kpi", "schedule", "items", "must"],
+      "properties": {
+        "date": { "type": "string", "description": "표시용 날짜 (예: 2026-11-25(수))" },
+        "edition": { "type": "string", "description": "표시용 판 설명 (예: 오전판 · 06:52 KST)" },
+        "headline": { "type": "string", "description": "핵심 한 줄 요약(굵게 마크업 가능)" },
+        "kpi": {
+          "type": "object",
+          "required": ["count", "count_sub", "today", "today_sub", "dday", "dday_sub"],
+          "properties": {
+            "count": { "type": "integer" },
+            "count_sub": { "type": "string" },
+            "today": { "type": "integer" },
+            "today_sub": { "type": "string" },
+            "dday": { "type": "string", "description": "예: D-1" },
+            "dday_sub": { "type": "string" }
+          }
+        },
+        "schedule": {
+          "type": "array",
+          "description": "[날짜, D-Day, 내용] 날짜순, 지난 일정 제외",
+          "items": { "type": "array", "items": { "type": "string" }, "minItems": 3, "maxItems": 3 }
+        },
+        "items": {
+          "type": "array",
+          "minItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["id", "tier", "no", "badge", "btype", "area", "urg", "title", "analysis", "sources"],
+            "properties": {
+              "id": { "type": "string", "description": "t1~t5(Tier 1), s6~(Tier 2)" },
+              "tier": { "type": "integer", "enum": [1, 2] },
+              "no": { "type": "integer" },
+              "badge": { "type": "string", "description": "NEW · 24h | UPDATE · 후속 | UPDATE · D-3 등" },
+              "btype": { "type": "string", "enum": ["new", "update"] },
+              "area": { "type": "integer", "enum": [1, 2, 3, 4, 5], "description": "1 약가·급여 / 2 인허가·임상 / 3 CSO·리베이트 / 4 비대면·유통·면허·직능입법 / 5 특허·공시·소송" },
+              "area2": { "type": "integer", "enum": [1, 2, 3, 4, 5] },
+              "urg": { "type": "string", "enum": ["now", "watch"] },
+              "title": { "type": "string" },
+              "paras": { "type": "array", "items": { "type": "string" }, "description": "Tier 1 전용, 2문단 이상" },
+              "actions": {
+                "type": "array",
+                "description": "Tier 1 전용: [[\"BD·고객사 알림\",\"…\"],[\"계약·소송 체크\",\"…\"],[\"강의·연구 소재\",\"…\"]]",
+                "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 }
+              },
+              "summary": { "type": "string", "description": "Tier 2 전용" },
+              "impl": { "type": "string", "description": "Tier 2 전용, 실무 한 줄 시사점" },
+              "analysis": {
+                "type": "object",
+                "required": ["bg", "issue", "stake", "next"],
+                "properties": {
+                  "bg": { "type": "string", "description": "정책·시장 배경 및 연계 동향" },
+                  "issue": { "type": "string", "description": "핵심 법적·규제 쟁점·조문·판례" },
+                  "stake": { "type": "string", "description": "이해관계자 입장 및 리스크" },
+                  "next": { "type": "string", "description": "향후 일정 및 실무 대응 체크포인트" }
+                }
+              },
+              "sources": {
+                "type": "array",
+                "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 },
+                "description": "[[\"매체명 기사번호\",\"https://...\"]]"
+              },
+              "viz": {
+                "type": "array",
+                "description": "선택. 기사 내용상 시각화가 도움이 될 때만",
+                "items": {
+                  "type": "object",
+                  "required": ["type"],
+                  "properties": {
+                    "type": { "type": "string", "enum": ["pipeline", "bars", "timeline", "stats", "split", "status"] },
+                    "title": { "type": "string" },
+                    "note": { "type": "string" },
+                    "steps": { "type": "array", "items": { "type": "string" }, "description": "pipeline" },
+                    "current": { "type": "integer", "description": "pipeline: 현재 단계(0부터)" },
+                    "unit": { "type": "string" },
+                    "max": { "type": "number" },
+                    "rows": {
+                      "type": "array",
+                      "description": "bars: {label, from, to} 또는 {label, v, text, tone} / status: {label, state, tag}",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": { "type": "string" },
+                          "from": { "type": "number" },
+                          "to": { "type": "number" },
+                          "v": { "type": "number" },
+                          "text": { "type": "string" },
+                          "tone": { "type": "string", "enum": ["accent", "now", "watch", "muted", "ok"] },
+                          "state": { "type": "string", "enum": ["ok", "hold", "warn", "neutral"] },
+                          "tag": { "type": "string" }
+                        }
+                      }
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": { "type": "string" },
+                          "label": { "type": "string" },
+                          "state": { "type": "string", "enum": ["done", "now", "next"] }
+                        }
+                      }
+                    },
+                    "tiles": {
+                      "type": "array",
+                      "items": { "type": "object", "properties": { "v": { "type": "string" }, "label": { "type": "string" } } }
+                    },
+                    "parts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": { "label": { "type": "string" }, "v": { "type": "number" }, "tone": { "type": "string" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "must": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 }
+        },
+        "quant": {
+          "type": "array",
+          "description": "대시보드 '핵심 정량 변화' 2~3세트",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "note": { "type": "string" },
+              "unit": { "type": "string" },
+              "max": { "type": "number" },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": { "type": "string" },
+                    "v": { "type": "number" },
+                    "text": { "type": "string" },
+                    "tone": { "type": "string", "enum": ["accent", "now", "watch", "muted", "ok"] }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+google-genai>=1.20
+jsonschema>=4.21
+google-api-python-client>=2.130   # Google Docs 기록을 쓸 때만 필요
+google-auth>=2.29                 # Google Docs 기록을 쓸 때만 필요

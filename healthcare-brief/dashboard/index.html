@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}:root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}</style>
+</head>
+<body>
+<title>헬스케어 규제 데일리</title>
+<!-- 단독 실행형: 파일 하나로 열리며, run_daily.py가 아래 embedded-data를 매일 갱신합니다. -->
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: 규제 브리핑 데스크 — 판 선택 툴바·달력 아카이브 → 요약·KPI → 차트+일정 → 필터 → Tier 1 심층 카드(기사별 시각화) → Tier 2 → Must-Remember·후속 작업 */
+:root{
+  --bg:#F3F5F7; --surface:#FFFFFF; --surface-2:#F7F9FA; --ink:#16202A; --muted:#566473; --line:#D9E0E6;
+  --accent:#0D5868; --accent-ink:#FFFFFF; --accent-soft:#E2EFF1; --hl:#CDE6EA;
+  --now:#B23A2C; --now-soft:#F7E5E2; --watch:#3B587D; --watch-soft:#E4EBF4;
+  --ok:#0B7457; --ok-soft:#E0F2EA; --warn:#8C5D00; --warn-soft:#F6EDD9; --track:#E9EDF1;
+  --shadow:0 1px 2px rgba(16,32,42,.06),0 2px 8px rgba(16,32,42,.04);
+  --f-body:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-head:"Noto Serif KR","Apple SD Gothic Neo","Malgun Gothic",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --fs-body:clamp(14px, 13.2px + 0.25vw, 16px);
+  --fs-sm:clamp(12.5px, 12px + 0.15vw, 13.5px);
+  --fs-xs:12px;
+  --fs-h1:clamp(21px, 17px + 1.4vw, 30px);
+  --fs-h2:clamp(16px, 14.5px + 0.4vw, 18px);
+  --fs-h3:clamp(15px, 14px + 0.35vw, 17.5px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1419; --surface:#161F27; --surface-2:#1B252E; --ink:#E5EBF0; --muted:#9BA9B6; --line:#2A3743;
+  --accent:#5DB1C2; --accent-ink:#0E1419; --accent-soft:#16323A; --hl:#1F4A54;
+  --now:#F08B7C; --now-soft:#3A201C; --watch:#93B3DB; --watch-soft:#1D2A3B;
+  --ok:#5CCBA6; --ok-soft:#123128; --warn:#E3B24C; --warn-soft:#33280F; --track:#24303B;
+  --shadow:none; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0E1419; --surface:#161F27; --surface-2:#1B252E; --ink:#E5EBF0; --muted:#9BA9B6; --line:#2A3743;
+  --accent:#5DB1C2; --accent-ink:#0E1419; --accent-soft:#16323A; --hl:#1F4A54;
+  --now:#F08B7C; --now-soft:#3A201C; --watch:#93B3DB; --watch-soft:#1D2A3B;
+  --ok:#5CCBA6; --ok-soft:#123128; --warn:#E3B24C; --warn-soft:#33280F; --track:#24303B;
+  --shadow:none; color-scheme:dark;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:var(--fs-body);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-wrap:break-word;word-break:keep-all}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:var(--accent);overflow-wrap:anywhere}
+button{font:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;display:flex;flex-direction:column;gap:20px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+strong{font-weight:700}
+.hlx strong{background:linear-gradient(transparent 58%,var(--hl) 0);padding:0 1px}
+/* masthead */
+.masthead{display:flex;flex-direction:column;gap:10px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.eyebrow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:var(--fs-xs);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.eyebrow .ed{font-family:var(--f-mono);letter-spacing:0;text-transform:none;background:var(--ink);color:var(--bg);padding:2px 8px;border-radius:3px}
+h1{font-family:var(--f-head);font-weight:700;font-size:var(--fs-h1);line-height:1.3;margin:0;text-wrap:balance}
+.headline{margin:0;font-size:calc(var(--fs-body) + 1px);line-height:1.7;max-width:72ch}
+.delta-note{margin:0;font-size:var(--fs-xs);color:var(--muted)}
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.edsel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.edsel .cur{font-weight:600;font-size:var(--fs-sm);padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.tb-right{display:flex;flex-wrap:wrap;gap:6px}
+.btn{font-size:var(--fs-sm);display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:5px 11px;border-radius:6px;text-decoration:none;cursor:pointer;line-height:1.45;max-width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.src{border-color:var(--accent);color:var(--accent);font-size:var(--fs-xs)}
+.btn.src::after{content:"↗";font-size:11px}
+.btn.ask{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:500;font-size:var(--fs-xs)}
+.btn.icon{padding:5px 9px}
+.btn:focus-visible,.chip:focus-visible,summary:focus-visible,.day:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.notice{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:12px 14px;font-size:var(--fs-sm);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.notice.ok{border-color:var(--ok);background:var(--ok-soft)}
+.notice.err{border-color:var(--now);background:var(--now-soft)}
+.notice p{margin:0;flex:1 1 260px;min-width:0}
+/* archive */
+.arch{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;align-items:start}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.cal-head b{font-size:var(--fs-sm)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal .wd{font-size:11px;color:var(--muted);text-align:center;padding:2px 0}
+.day{position:relative;aspect-ratio:1/1;max-width:100%;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);font-family:var(--f-mono);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;cursor:default}
+.day.has{color:var(--ink);background:var(--surface-2);border-color:var(--line);cursor:pointer;font-weight:600}
+.day.has:hover{border-color:var(--accent)}
+.day.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.day.today::after{content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--now)}
+.day .dots{display:flex;gap:2px;height:4px}
+.day .dots i{width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.day.sel .dots i{background:var(--accent-ink)}
+.arch-list{display:flex;flex-direction:column;gap:6px;min-width:0}
+.arch-list h3{margin:0 0 2px;font-size:var(--fs-sm);color:var(--muted);font-weight:600}
+.ed-item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:8px 10px;cursor:pointer;color:var(--ink)}
+.ed-item.sel{border-color:var(--accent);background:var(--accent-soft)}
+.ed-item .d{font-family:var(--f-mono);font-size:12px;font-weight:600;white-space:nowrap}
+.ed-item .l{font-size:12px;color:var(--muted)}
+.ed-item .h{grid-column:1/-1;font-size:var(--fs-sm);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0;box-shadow:var(--shadow)}
+.kpi .lab{font-size:var(--fs-xs);color:var(--muted)}
+.kpi .val{font-family:var(--f-mono);font-size:clamp(22px,18px + 1.4vw,30px);font-weight:600;line-height:1.15}
+.kpi .val small{font-size:.5em;font-weight:500;margin-left:2px;color:var(--muted)}
+.kpi .sub{font-size:var(--fs-xs);color:var(--muted);line-height:1.45}
+.kpi.dd .val{color:var(--now)}
+/* panels */
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0;box-shadow:var(--shadow);container-type:inline-size}
+.panel h2,.sec-h{font-family:var(--f-head);font-size:var(--fs-h2);font-weight:700;margin:0;line-height:1.4}
+.panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.panel-note{font-size:var(--fs-xs);color:var(--muted);margin:10px 0 0;line-height:1.55}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-wrap:wrap;max-width:100%}
+.seg button{font-size:var(--fs-xs);background:transparent;color:var(--muted);border:0;padding:5px 10px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--fs-xs);color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+/* HTML bar chart (no SVG text, so nothing clips) */
+.hb{display:flex;flex-direction:column;gap:8px;container-type:inline-size}
+.hb-row{display:grid;grid-template-columns:minmax(6.5em,34%) minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.hb-label{font-size:var(--fs-sm);line-height:1.35;min-width:0}
+.hb-track{position:relative;height:14px;background:var(--track);border-radius:3px;overflow:hidden;display:flex}
+.hb-seg{height:100%}
+.hb-seg+.hb-seg{border-left:1px solid var(--surface)}
+.hb-from{position:absolute;inset:0 auto 0 0;background:var(--line)}
+.hb-to{position:absolute;inset:3px auto 3px 0;border-radius:2px}
+.hb-val{font-family:var(--f-mono);font-size:var(--fs-xs);white-space:nowrap;text-align:right}
+@container (max-width:440px){
+  .hb-row{grid-template-columns:minmax(0,1fr) auto}
+  .hb-label{grid-column:1/-1}
+}
+.t-accent{background:var(--accent)} .t-now{background:var(--now)} .t-watch{background:var(--watch)} .t-muted{background:var(--muted);opacity:.55} .t-ok{background:var(--ok)}
+/* schedule */
+.sched-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.sched{width:100%;border-collapse:collapse;font-size:12px;line-height:1.5}
+.sched th{font-weight:600;text-align:left;color:var(--muted);border-bottom:1px solid var(--line);padding:6px}
+.sched td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
+.sched .d,.sched .dd{white-space:nowrap;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.sched .d{font-weight:600}
+.sched .dd span{display:inline-block;padding:0 6px;border-radius:3px;background:var(--surface-2);border:1px solid var(--line)}
+.sched tr.hot .dd span{background:var(--now-soft);color:var(--now);border-color:transparent}
+/* filters */
+.filters{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:var(--fs-sm);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer;line-height:1.5;max-width:100%;text-align:left}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .n{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);margin-left:4px}
+.chip[aria-pressed="true"] .n{color:inherit;opacity:.75}
+.fcount{font-size:var(--fs-xs);color:var(--muted)}
+/* cards */
+.tier{display:flex;flex-direction:column;gap:12px}
+.tier-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tier-head .cnt{font-size:var(--fs-xs);color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0;box-shadow:var(--shadow);border-left:4px solid var(--watch);container-type:inline-size}
+.card.u-now{border-left-color:var(--now)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.no{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--muted)}
+.b{font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:3px;line-height:1.6}
+.b.new{background:var(--ok-soft);color:var(--ok)}
+.b.update{background:var(--warn-soft);color:var(--warn)}
+.b.area{background:var(--surface-2);color:var(--muted);border:1px solid var(--line);font-weight:500}
+.b.now{background:var(--now-soft);color:var(--now)}
+.b.watch{background:var(--watch-soft);color:var(--watch)}
+.card h3{font-family:var(--f-head);font-size:var(--fs-h3);line-height:1.45;margin:0;text-wrap:balance}
+.t2 h3{font-size:calc(var(--fs-h3) - 1px)}
+.card p{margin:0;max-width:80ch}
+.actions{list-style:none;margin:0;padding:12px 14px;background:var(--surface-2);border-radius:6px;display:flex;flex-direction:column;gap:7px;font-size:var(--fs-sm)}
+.actions b.k{display:inline-block;min-width:7.5em;color:var(--accent);font-weight:600}
+.impl{font-size:var(--fs-sm);padding:8px 12px;background:var(--surface-2);border-radius:6px}
+.impl b.k{color:var(--accent);font-weight:600;margin-right:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row .lbl{font-size:var(--fs-xs);color:var(--muted);margin-right:2px}
+details.ana{border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+details.ana>summary{cursor:pointer;list-style:none;padding:7px 12px;font-size:var(--fs-sm);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.ana>summary::-webkit-details-marker{display:none}
+details.ana>summary::after{content:"펼치기 ▾";font-weight:400;color:var(--muted);font-size:var(--fs-xs)}
+details.ana[open]>summary::after{content:"접기 ▴"}
+.ana-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:4px 12px 12px}
+@container (max-width:560px){.ana-grid{grid-template-columns:minmax(0,1fr)}}
+.ana-grid section{min-width:0;font-size:var(--fs-sm);line-height:1.7}
+.ana-grid h4{margin:0 0 3px;font-size:var(--fs-xs);color:var(--accent);letter-spacing:.02em}
+.ana-grid p{margin:0}
+.t2grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.t2 p.sum{font-size:var(--fs-sm)}
+.empty{padding:16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px;font-size:var(--fs-sm)}
+/* in-card visualizations */
+.viz{display:flex;flex-direction:column;gap:10px}
+.vz{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--surface);min-width:0}
+.vz h5{margin:0 0 8px;font-size:var(--fs-xs);color:var(--muted);font-weight:600;letter-spacing:.02em}
+.vz .note{margin:8px 0 0;font-size:var(--fs-xs);color:var(--muted)}
+.pipe{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 0;counter-reset:st}
+.pipe li{display:flex;align-items:center;font-size:var(--fs-xs);color:var(--muted)}
+.pipe li span{border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--surface-2);white-space:nowrap}
+.pipe li+li::before{content:"";width:14px;height:2px;background:var(--line);margin:0 2px}
+.pipe li.done span{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.pipe li.done+li::before,.pipe li.cur::before{background:var(--accent)}
+.pipe li.cur span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.tl li{display:grid;grid-template-columns:auto 12px minmax(0,1fr);gap:8px;align-items:center;font-size:var(--fs-sm)}
+.tl .dt{font-family:var(--f-mono);font-size:12px;white-space:nowrap;font-weight:600}
+.tl .dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--muted);background:var(--surface)}
+.tl li.done .dot{background:var(--muted);border-color:var(--muted)}
+.tl li.now .dot{background:var(--now);border-color:var(--now)}
+.tl li.next .dot{border-color:var(--accent)}
+.tl li.now .lb{font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.tile{background:var(--surface-2);border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.tile b{font-family:var(--f-mono);font-size:clamp(15px,14px + .5vw,18px);line-height:1.25}
+.tile span{font-size:var(--fs-xs);color:var(--muted);line-height:1.4}
+.split-bar{display:flex;height:16px;border-radius:3px;overflow:hidden;background:var(--track)}
+.split-bar i{display:block;height:100%}
+.split-legend{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--fs-xs);color:var(--muted)}
+.split-legend b{font-family:var(--f-mono);color:var(--ink)}
+.split-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.st{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.st li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-size:var(--fs-sm);border-bottom:1px dashed var(--line);padding-bottom:5px}
+.st li:last-child{border-bottom:0;padding-bottom:0}
+.tag{font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px}
+.tag.ok{background:var(--ok-soft);color:var(--ok)} .tag.hold{background:var(--watch-soft);color:var(--watch)} .tag.warn{background:var(--warn-soft);color:var(--warn)} .tag.neutral{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+/* must / follow */
+.must{background:var(--ink);color:var(--bg);border-radius:8px;padding:18px 20px}
+.must h2{font-family:var(--f-head);font-size:var(--fs-h2);margin:0 0 10px}
+.must ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:8px}
+.must li{line-height:1.6}
+.must li span{opacity:.88}
+.follow-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.fo{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--surface);display:flex;flex-direction:column;gap:8px;min-width:0}
+.fo .ttl{font-size:var(--fs-sm);line-height:1.45}
+.copybox{font-family:var(--f-mono);font-size:12.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;user-select:all;overflow-wrap:anywhere;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);font-size:13px;padding:9px 14px;border-radius:6px;opacity:0;transition:opacity .2s,transform .2s;z-index:20;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.skel{color:var(--muted);font-size:var(--fs-sm)}
+.imp textarea{width:100%;min-height:140px;font-family:var(--f-mono);font-size:12px;line-height:1.5;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--ink);padding:8px 10px;resize:vertical}
+.imp .row{margin-top:8px}
+.imp input[type=file]{font-size:var(--fs-xs);max-width:100%;color:var(--muted)}
+
+footer{font-size:var(--fs-xs);color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:4px}
+@media (max-width:860px){.grid2,.arch{grid-template-columns:minmax(0,1fr)}.t2grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){
+  .kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .kpi.dd{grid-column:1/-1}
+  .card{padding:14px}
+  .actions b.k{display:block;min-width:0}
+  .arch .cal-wrap{max-width:360px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:2px}
+  .chip{white-space:nowrap;flex:0 0 auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <div class="eyebrow"><span>헬스케어·생명과학 법무 · 규제 인텔리전스</span><span class="ed" id="edition">불러오는 중</span></div>
+    <h1 id="title">보건의료·제약·법조 일일 브리핑</h1>
+    <p class="headline" id="headline"><span class="skel">저장된 브리핑을 불러오고 있습니다.</span></p>
+    <p class="delta-note" id="delta-note">이전 판과 겹치는 사안은 새로 확인된 사실만 [UPDATE]로 반영합니다. 전문지 원문은 검색 경유로 확인하며, 수치는 각 기사 기준입니다.</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="edsel" aria-label="판 선택">
+      <button class="btn icon" type="button" id="ed-prev" aria-label="이전 판">‹</button>
+      <span class="cur" id="ed-cur">—</span>
+      <button class="btn icon" type="button" id="ed-next" aria-label="다음 판">›</button>
+      <button class="btn" type="button" id="ed-latest" hidden>최신판으로</button>
+    </div>
+    <div class="tb-right">
+      <button class="btn" type="button" id="btn-import">JSON 가져오기</button>
+      <button class="btn" type="button" id="btn-arch" aria-expanded="false" aria-controls="archive">달력으로 지난 판 보기</button>
+      <button class="btn primary" type="button" id="btn-update">지금 업데이트</button>
+    </div>
+  </div>
+  <div class="notice" id="upd-box" hidden></div>
+
+  <section class="panel imp" id="import" hidden>
+    <div class="panel-head"><h2>JSON 가져오기</h2><span class="fcount">Gemini 등에서 받은 브리핑 JSON을 붙여넣거나 파일을 고르세요.</span></div>
+    <label for="imp-text" class="fcount">브리핑 JSON</label>
+    <textarea id="imp-text" spellcheck="false" placeholder='{"id":"2026-11-25-am","date":"2026-11-25","edition":"am","label":"오전판 07:00","createdAt":"2026-11-25T07:00:00+09:00","data":{...}}'></textarea>
+    <div class="row"><input type="file" id="imp-file" accept=".json,application/json"><button class="btn primary" type="button" id="imp-save">저장하고 보기</button><button class="btn" type="button" id="imp-close">닫기</button><button class="btn" type="button" id="imp-export">현재 판 JSON 복사</button></div>
+    <p class="panel-note" id="imp-msg"></p>
+  </section>
+  <section class="panel" id="archive" hidden>
+    <div class="panel-head"><h2>날짜별 아카이브</h2><span class="fcount" id="arch-count"></span></div>
+    <div class="arch">
+      <div class="cal-wrap">
+        <div class="cal-head"><button class="btn icon" type="button" id="m-prev" aria-label="이전 달">‹</button><b id="m-label"></b><button class="btn icon" type="button" id="m-next" aria-label="다음 달">›</button></div>
+        <div class="cal" id="cal"></div>
+      </div>
+      <div class="arch-list" id="arch-list"></div>
+    </div>
+  </section>
+
+  <section class="kpis" aria-label="핵심 지표">
+    <div class="kpi" id="kpi-count"><span class="lab">선별 건수</span><span class="val">—</span><span class="sub"></span></div>
+    <div class="kpi" id="kpi-today"><span class="lab">당일 시행·발표</span><span class="val">—</span><span class="sub"></span></div>
+    <div class="kpi dd" id="kpi-dday"><span class="lab">가장 임박한 D-Day</span><span class="val">—</span><span class="sub"></span></div>
+  </section>
+
+  <section class="grid2">
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <div class="panel" id="chart-urgency">
+        <div class="panel-head"><h2>분야별 자문·규제 긴급도</h2>
+          <div class="seg" role="group" aria-label="기간 선택"><button type="button" id="u-today" aria-pressed="true">이 판</button><button type="button" id="u-7d" aria-pressed="false">7일 누적</button></div></div>
+        <div class="hb" id="u-chart"><span class="skel">—</span></div>
+        <div class="legend"><span><i style="background:var(--now)"></i>즉시 대응</span><span><i style="background:var(--watch)"></i>모니터링</span></div>
+        <p class="panel-note" id="u-note"></p>
+      </div>
+      <div class="panel" id="chart-quant">
+        <div class="panel-head"><h2>핵심 정량 변화</h2><div class="seg" role="group" aria-label="지표 선택" id="q-seg"></div></div>
+        <div class="hb" id="q-chart"><span class="skel">—</span></div>
+        <p class="panel-note" id="q-note"></p>
+      </div>
+    </div>
+    <div class="panel" id="schedule">
+      <div class="panel-head"><h2>다가오는 주요 일정</h2><span class="fcount" id="sched-basis"></span></div>
+      <div class="sched-wrap"><table class="sched"><thead><tr><th>일자</th><th>D-Day</th><th>내용</th></tr></thead><tbody id="sched-body"></tbody></table></div>
+    </div>
+  </section>
+
+  <nav class="filters" aria-label="분야 필터">
+    <div class="chips" id="chips-area"></div>
+    <div class="chips" id="chips-flag"></div>
+    <span class="fcount" id="fcount"></span>
+  </nav>
+
+  <section class="tier" id="tier1">
+    <div class="tier-head"><h2 class="sec-h">Tier 1 · Top 5 심층 브리핑</h2><span class="cnt" id="t1cnt"></span></div>
+    <div id="t1list" style="display:flex;flex-direction:column;gap:12px"></div>
+  </section>
+
+  <section class="tier" id="tier2">
+    <div class="tier-head"><h2 class="sec-h">Tier 2 · 분야별 주요 동향</h2><span class="cnt" id="t2cnt"></span></div>
+    <div class="t2grid" id="t2list"></div>
+  </section>
+
+  <section class="must" id="must">
+    <h2>반드시 기억할 핵심 5가지</h2>
+    <ol id="must-list"></ol>
+  </section>
+
+  <section class="panel" id="followup">
+    <div class="panel-head"><h2>후속 작업 선택</h2><span class="fcount">버튼을 누르면 요청 문구가 복사됩니다. 채팅에 붙여넣으면 바로 작성합니다.</span></div>
+    <div class="follow-grid" id="follow-grid"></div>
+    <div class="copybox" id="copybox" hidden></div>
+  </section>
+
+  <footer>
+    <span hidden>Google Docs 원본: <a id="doc-link" href="#" target="_blank" rel="noopener">보건의료 일일 브리핑 아카이브</a></span>
+    <span>데이터: 내장 데이터 + data/index.json(호스팅 시) + 이 브라우저에 가져온 JSON. 매일 실행은 scripts/run_daily.py(Gemini)로 합니다.</span>
+    <span>본 자료는 공개 보도·보도자료를 바탕으로 한 내부 검토용 요약이며, 개별 사안에 대한 법률의견이 아닙니다.</span>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="embedded-data">{"editions": [{"index": {"id": "2026-11-24-pm", "date": "2026-11-24", "edition": "pm", "label": "저녁판 19:50", "createdAt": "2026-11-24T19:50:00+09:00", "headline": "국회 복지위 법안소위가 약사·한약사 교차고용 금지법(기존 35곳 적용 제외)과 의료기사법 개정안을 수정의결하고, 국무회의가 희귀·중증난치질환 본인부담률 7%를 확정했습니다. 12.1. 약가 동시 인하(릭시아나 30%·동성제약 리베이트 26품목)와 11.27. 1인 1약국 개설·운영 금지 시행이 이어집니다.", "count": 21, "areaCounts": {"1": [3, 1], "2": [0, 3], "3": [1, 2], "4": [5, 4], "5": [0, 2]}}, "briefing": {"id": "2026-11-24-pm", "date": "2026-11-24", "edition": "pm", "label": "저녁판 19:50", "createdAt": "2026-11-24T19:50:00+09:00", "data": {"date": "2026-11-24(화)", "edition": "저녁 업데이트 · 19:50 KST", "headline": "국회 복지위 법안소위가 **약사·한약사 교차고용 금지법(기존 35곳 적용 제외)**과 **의료기사법 개정안**을 수정의결하고, 국무회의가 **희귀·중증난치질환 본인부담률 7%**를 확정했습니다. 12.1. 약가 동시 인하(**릭시아나 30%·동성제약 리베이트 26품목**)와 11.27. **1인 1약국 개설·운영 금지** 시행이 이어집니다.", "kpi": {"count": 21, "count_sub": "Tier 1 5건 · Tier 2 16건 (NEW 13 · UPDATE 8)", "today": 7, "today_sub": "국무회의 의결 1 · 법안소위 의결 3 · 행정예고 1 · 기관 발표 2", "dday": "D-1", "dday_sub": "11.25.(수) 약가 재평가 사전열람 개시 · 12.1. 인하품목 실물반품 마감"}, "schedule": [["11.25.(수)", "D-1", "기등재 약제 상한금액 재평가 결과 사전열람(~26.) · 12.1. 인하품목 도매 실물반품 마감(거래처별 13~16시)"], ["11.26.(목)", "D-2", "식약처 의약품·생물의약품 허가·심사 수수료 규정 행정예고 의견마감"], ["11.27.(금)", "D-3", "네트워크약국 방지법 시행: 약사·한약사의 둘 이상 약국 개설·운영 금지(약사법 제21조 제1항)"], ["11.30.(월)", "D-6", "한국유니온제약 회생 감자 신주 상장 · 신테카바이오 카이메라 계약 해지 완료"], ["12.1.(화)", "D-7", "희귀·중증난치 본인부담 7% 적용 · 릭시아나 등 45품목 및 동성제약 26품목 약가인하 · 림카토주 급여 · 요양급여 세부사항 개정 시행"], ["12.2.(수)", "D-8", "「특수장소에서의 의약품 취급에 관한 지정」 고시 개정안 의견마감(군부대·공항)"], ["12.3.(목)", "D-9", "약제급여평가위원회 기등재 약가 재평가 결과 상정 예정"], ["12.6.(일)", "D-12", "「검체검사 위탁에 관한 기준」 개정안(공고 제2026-870호) 의견마감"], ["12.14.(월)", "D-20", "「조직은행 허가 및 인체조직 안전관리 등에 관한 규정」 개정안 의견마감"], ["12.16.(수)", "D-22", "첨단바이오의약품 관련 규칙 입법예고 의견마감"], ["12.22.(화)", "D-28", "특수장소 의약품 취급 관련 시행령 개정안 의견마감"], ["12.23.(수)", "D-29", "약국 명칭·표시광고 제한 개정 약사법 시행"], ["12.24.(목)", "D-30", "비대면진료 본사업 및 관리 고시 시행"], ["미정", "—", "교차고용 금지법·의료기사법·상비약 개정안 복지위 전체회의 → 법사위 → 본회의"]], "items": [{"id": "t1", "tier": 1, "no": 1, "badge": "NEW · 24h", "btype": "new", "area": 4, "urg": "now", "title": "약사·한약사 교차고용 금지법 법안소위 수정의결…기존 35곳 적용 제외, 6개월 내 사회적 합의안", "paras": ["국회 보건복지위원회 제1법안심사소위원회는 11월 24일 서영석 의원이 대표발의한 약사법 개정안을 수정의결했습니다. 수정안은 **약국개설자가 자신의 면허 범위를 벗어난 약사 업무를 종사자에게 하도록 해서는 안 된다**는 취지로, 한약사가 개설한 약국에서 고용 약사가 전문의약품을 조제하는 형태와 같은 이른바 교차고용을 개설자 면허 기준으로 차단하는 구조입니다([[데일리팜|https://dailypharm.com/user/news/344992]], [[데일리팜|https://dailypharm.com/user/news/344996]]).", "현재 교차고용 형태로 운영 중인 것으로 확인된 **약국 35곳에는 개정 규정을 적용하지 않기로** 했으며(보도에 따라 '3년 유예'로도 전해짐), 부대의견으로 복지부가 국회·정부·약사회·한약사회·시민단체가 참여하는 **사회적 논의기구를 연내 구성해 6개월 내 합의안**을 마련하도록 했습니다([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549801]]). 복지부는 직업수행의 자유 제한을 이유로 신중검토 의견을 유지해 왔고([[데일리팜|https://dailypharm.com/user/news/344930]]), 대한한약사회는 회장 단식과 함께 법안 철회를 요구하고 있습니다([[메디파나뉴스|https://www.medipana.com/news/articleView.html?idxno=422492]], [[데일리팜|https://dailypharm.com/user/news/344939]])."], "actions": [["BD·고객사 알림", "한약사 개설 약국, 약국 체인·컨설팅 고객사에 수정의결 문언과 **35곳 적용 제외 범위를 안내**하고, 신규 개설 예정 약국의 인력 구성·업무분장을 사전 점검하도록 권고할 필요가 있습니다."], ["계약·소송 체크", "법사위 단계에서 직업의 자유·재산권(헌법 제15조·제23조) 및 신뢰보호 논거가 다시 제기될 가능성이 있으므로, **한약사 측 헌법소원 가능성**과 경과규정 문언(소급 배제 vs 유예) 변동에 대비한 법리 메모를 준비해 두는 것이 바람직합니다."], ["강의·연구 소재", "약사법 제20조(개설등록)·제21조(약국의 관리)·제23조(조제) 체계에서 **'개설자 면허 범위'를 기준으로 종사자 업무를 제한한 첫 입법 사례**로 보건의약관계법규 교안에 반영할 가치가 큽니다."]], "analysis": {"bg": "약사·한약사 업무범위 분쟁은 한약사의 일반의약품 판매 허용 여부를 둘러싼 해석 논쟁에서 이어져 왔고, 2026년 재가동된 약정협의체의 첫 의제도 한약사 문제였습니다([[데일리팜|https://dailypharm.com/user/news/340084]]). 같은 날 소위가 상비약 규제 완화와 의료기사법 개정안도 함께 처리하면서 **직역별 업무범위 입법이 동시에 진전**되었습니다([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549742]]).", "issue": "현행 약사법은 약사 또는 한약사에게 약국 개설을 허용하면서(제20조), 약사는 의약품을, 한약사는 한약·한약제제를 조제하도록 하고 있어(제23조), 한약사 개설 약국에서 고용 약사가 전문의약품을 조제하는 형태의 적법성은 해석에 맡겨져 있었습니다. 수정안은 개설자의 면허 범위를 기준으로 종사자 업무를 제한하는 방식이어서 1인 1약국 원칙 등 **개설자 중심 규율과 정합적인 구조로 판단됩니다**. 다만 고용 약사 본인의 면허 범위 내 업무까지 제한한다는 점에서 **과잉금지원칙 위반 소지가 주장될 가능성을 배제할 수 없습니다**.", "stake": "약사회는 개설자 면허 범위의 명확화를 환영하는 반면, 한약사회는 생존권·재산권 침해로 보고 강경 대응을 이어가고 있습니다. 복지부가 사회적 합의 선행을 강조해 왔던 만큼 법사위 체계·자구 심사 과정에서 **경과규정 문언이 다시 조정될 소지**가 있고, 기존 35곳과 신규 개설 약국 사이의 형평 문제도 제기될 수 있을 것으로 생각됩니다.", "next": "복지위 전체회의 → 법사위 → 본회의 순으로 진행될 예정입니다. **공포 즉시 시행 여부와 35곳 경과조치 문언**, 사회적 논의기구 구성(연내) 및 6개월 합의안 보고 시점(2027년 상반기)을 차례로 확인하고, 의결 즉시 고객사 알림 초안을 갱신하는 것이 좋겠습니다."}, "sources": [["데일리팜 344992", "https://dailypharm.com/user/news/344992"], ["데일리팜 344996", "https://dailypharm.com/user/news/344996"], ["약사공론 549801", "https://www.kpanews.co.kr/news/articleView.html?idxno=549801"]], "viz": [{"type": "pipeline", "title": "입법 진행 단계", "steps": ["발의", "법안소위", "복지위 전체회의", "법사위", "본회의", "공포·시행"], "current": 1, "note": "11.24. 소위 수정의결 · 기존 35곳 적용 제외"}]}, {"id": "t2", "tier": 1, "no": 2, "badge": "NEW · 24h", "btype": "new", "area": 4, "urg": "now", "title": "의료기사법 개정안 소위 통과: '지도에 따라'로 정의, '처방·의뢰' 문구 제외…방문재활은 처방 전제·ICT 확인", "paras": ["같은 날 소위는 지난 5월 '처방' 문구를 둘러싼 이견으로 계속심사되었던 「의료기사 등에 관한 법률」 개정안을 정부 수정안과 의료계·의료기사단체·국회 간 **관련단체협의안**을 중심으로 의결했습니다([[의학신문|https://www.bosa.co.kr/news/articleView.html?idxno=3017202]], [[병원신문|http://www.khanews.com/news/articleView.html?idxno=253203]]).", "보도에 따르면 의료기사의 정의는 **'지도에 따라'**로 규정되고 쟁점이던 **'처방·의뢰' 문구는 빠졌으며**, 의료기관 밖 업무는 돌봄통합지원법 개정 등을 통해 물리치료사가 방문재활서비스를 수행하는 경우 **의사의 처방을 전제로** 허용하는 구조가 예상되고, 의사가 **정보통신기술로 기관 외 업무 수행을 확인**하도록 하는 내용이 포함된 것으로 전해집니다([[의학신문|https://www.bosa.co.kr/news/articleView.html?idxno=3017202]])."], "actions": [["BD·고객사 알림", "방문재활·재택의료 사업자, 요양병원·재활의료기관, 원격 모니터링 디지털헬스 기업에 **기관 외 업무 허용 구조와 ICT 확인 의무**를 안내할 실익이 있습니다."], ["계약·소송 체크", "의료기관과 방문재활 제공기관 간 위탁계약에서 **지도·처방 책임의 귀속**, 사고 시 사용자책임(민법 제756조) 및 무면허 의료행위(의료법 제27조) 리스크 배분 조항을 재설계할 필요가 있습니다."], ["강의·연구 소재", "의료기사의 **'지도'와 '처방' 개념의 구별**, 직역 간 이견을 관련단체협의안으로 수렴한 입법 모델을 강의 사례로 활용할 수 있습니다."]], "analysis": {"bg": "2026년 4~5월 의협·치협의 반대 궐기대회 속에 5.19. 소위 의결이 불발되었고([[머니투데이|https://www.mt.co.kr/thebio/2026/05/20/2026052013584498057]]), 정부 절충안에도 '처방' 표현을 둘러싼 계속심사가 반복되었습니다([[메디게이트뉴스|https://medigatenews.com/news/1671641877]]). 지역사회 통합돌봄 시행에 따른 **방문재활 수요가 입법의 동력**으로 작용한 것으로 보입니다.", "issue": "현행 의료기사법 제1조의2는 의료기사를 의사·치과의사의 '지도 아래' 진료나 의화학적 검사에 종사하는 사람으로 정의하고 있어 의료기관 밖 업무의 근거가 불명확했습니다. '처방·의뢰' 문구가 빠지면서 독자적 판단 여지에 대한 의료계 우려는 상당 부분 반영된 것으로 판단되나, 기관 외 업무의 처방 전제와 ICT 확인 방식이 **하위법령에 위임될 경우 그 범위를 둘러싼 해석 분쟁의 소지**는 남아 있습니다.", "stake": "물리치료사협회 등 의료기사단체는 통합돌봄 민생법안으로 조속 처리를 요구해 왔고, 의협은 감독·책임 체계 약화를 이유로 반대해 왔습니다. 협의안 형식이어서 **전체회의 단계의 반발 강도는 5월보다 낮을 것으로 생각**되지만, 단독개원 우려 등 쟁점 제기는 계속될 가능성이 있습니다.", "next": "복지위 전체회의·법사위·본회의 절차가 남아 있습니다. 돌봄통합지원법 개정안과의 연계 여부, ICT 확인 방식과 처방 전제 범위를 정할 **하위법령 입법예고를 추적**하고, 방문재활 사업자의 표준 운영 프로토콜을 미리 준비하는 것이 바람직합니다."}, "sources": [["의학신문 3017202", "https://www.bosa.co.kr/news/articleView.html?idxno=3017202"], ["병원신문 253203", "http://www.khanews.com/news/articleView.html?idxno=253203"], ["약사공론 549742", "https://www.kpanews.co.kr/news/articleView.html?idxno=549742"]], "viz": [{"type": "pipeline", "title": "입법 진행 단계", "steps": ["발의", "법안소위", "복지위 전체회의", "법사위", "본회의", "공포·시행"], "current": 1, "note": "11.24. 관련단체협의안으로 소위 통과"}]}, {"id": "t3", "tier": 1, "no": 3, "badge": "NEW · 24h", "btype": "new", "area": 3, "area2": 1, "urg": "now", "title": "동성제약 리베이트 연동 약가인하 26품목(12.1., 최대 20.4%)…회생 직후 '직격탄'", "paras": ["동성제약 전문의약품 **26품목**이 의약품 유통질서 문란(리베이트)을 사유로 **12월 1일**부터 건강보험 상한금액 인하 대상에 포함되었고, 품목별 인하율은 **1.5~20.4%**로 전해집니다. 동성에페리손정 98원→78원(20.4%), 동성아세클로페낙정 160원→128원·세타돌정 190원→152원(각 20%), 동성심바스타틴정 670원→660원(1.5%) 등입니다([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549669]]).", "인하의 근거는 공정거래위원회가 2026년 2월 제재한 사건으로, 동성제약이 2010년 10월부터 2019년 4월까지 수도권 병·의원 4곳 의료인에게 **약 2억 5,000만 원** 상당의 경제적 이익을 제공한 사실이 인정되었고, 당시 공정위는 회생절차 진행을 고려해 과징금 없이 시정명령만 부과했습니다([[뉴스핌|https://www.newspim.com/news/view/20260213001184]], [[알파경제|https://www.alphabiz.co.kr/news/articleView.html?idxno=199853]]). 회생절차를 마친 직후 약가인하가 현실화되어 회생계획상 매출 전제와의 괴리가 문제 될 것으로 보입니다."], "actions": [["BD·고객사 알림", "공정위·검찰·약사법 행정처분 이력이 있는 제약사 고객사에 약가인하 연동 리스크 점검 레터를 발송하고, 회생·M&A 대상 제약사 실사 체크리스트에 **'잠재 약가인하' 항목을 추가**할 것을 권합니다."], ["계약·소송 체크", "처분 통지 시 취소소송 제소기간(**처분이 있음을 안 날부터 90일**, 행정소송법 제20조)과 집행정지 신청 요건을 관리하고, 원 단위 절사로 표면 인하율이 20%를 넘는 품목의 산식 적법성도 검토할 필요가 있습니다."], ["강의·연구 소재", "**리베이트 제재의 중첩 구조**(형사·공정위 시정명령·약사법 행정처분·건강보험 약가인하)를 하나의 사건으로 설명할 수 있는 사례입니다."]], "analysis": {"bg": "공정위는 2026. 2. 동성제약(시정명령)과 국제약품(과징금 300만 원)을 함께 제재했고([[뉴스핌|https://www.newspim.com/news/view/20260213001184]]), 처분 사실이 관계부처에 통보된 뒤 약가 조정 절차가 진행된 것으로 이해됩니다. 동성제약은 경찰 수사도 병행된 바 있어([[시사저널e|https://www.sisajournal-e.com/news/articleView.html?idxno=209841]]) **형사 결과에 따른 추가 처분 가능성**도 남아 있습니다.", "issue": "국민건강보험법 제41조의2 제1항은 약사법 제47조 제2항 위반과 관련된 약제의 상한금액을 **100분의 20을 넘지 않는 범위**에서 감액할 수 있도록 하고 있습니다. 동성에페리손정의 표면 인하율 20.4%는 원 단위 절사(98원×0.8=78.4원)의 결과로 보이나 **감액 한도와의 관계가 다툼의 소지**가 될 수 있습니다. 또한 위반행위가 2010~2019년에 걸쳐 있어 리베이트 투아웃제 도입(2014) 및 이후 급여정지 제도 정비 등 제도 변천 가운데 어느 시점의 기준이 적용되었는지가 쟁점이 될 수 있습니다.", "stake": "회생계획 인가를 거친 회사에 대한 추가 매출 감소 요인으로, 인수자·채권자와의 진술·보장(MAC) 문제로 이어질 가능성을 배제할 수 없습니다. 과거 리베이트 약가인하 취소소송에서 제약사 패소 사례가 적지 않아([[뉴스보이스헬스케어|https://www.newsthevoice.com/news/articleView.html?idxno=32451]]) **본안 승소 가능성은 제한적일 것으로 판단**되며, 실무상 **집행정지 여부가 단기 손익을 좌우**할 것으로 보입니다.", "next": "12.1. 시행 → 약국·도매 반품·차액정산(같은 날 45품목 인하와 겹침) → 행정소송 제기 시 집행정지 결정 순으로 전개될 것으로 예상됩니다. 감액 후 5년 범위에서 대통령령으로 정하는 기간 내 다시 감액 대상이 되면 **100분의 40 범위의 가중 감액**(같은 조 제2항)이 가능하므로 재발 방지 체계도 함께 점검해야 합니다."}, "sources": [["약사공론 549669", "https://www.kpanews.co.kr/news/articleView.html?idxno=549669"], ["알파경제 199853", "https://www.alphabiz.co.kr/news/articleView.html?idxno=199853"], ["뉴스핌(공정위 제재)", "https://www.newspim.com/news/view/20260213001184"]], "viz": [{"type": "bars", "title": "12.1. 품목별 상한금액 변화", "unit": "원", "rows": [{"label": "동성에페리손정", "from": 98, "to": 78}, {"label": "세타돌정", "from": 190, "to": 152}, {"label": "동성아세클로페낙정", "from": 160, "to": 128}, {"label": "동성심바스타틴정", "from": 670, "to": 660}]}]}, {"id": "t4", "tier": 1, "no": 4, "badge": "NEW · 24h", "btype": "new", "area": 1, "urg": "now", "title": "희귀·중증난치질환 본인부담률 10%→7% 시행령 국무회의 의결…12.1. 진료분부터 136만 명 적용", "paras": ["정부는 11월 24일 국무회의에서 산정특례 등록 희귀·중증난치질환자의 건강보험 본인부담률을 **10%에서 7%**로 낮추는 「국민건강보험법 시행령」 일부개정령안을 의결했고, **12월 1일 진료분**부터 적용됩니다. 대상은 **약 136만 명**, 1인당 연평균 본인부담은 약 75만 원에서 **53만 원**으로 약 22만 원 줄고, 소요 재정은 **연 약 3,000억 원**으로 추산됩니다([[메디파나뉴스|https://www.medipana.com/news/articleView.html?idxno=422569]], [[헤럴드경제|https://biz.heraldcorp.com/article/10947457]], [[서울경제|https://m.sedaily.com/article/20118202]]).", "이미 등록된 환자는 별도 신청 없이 자동 적용되며, 비급여와 입원 식대(50%)는 인하 대상이 아닙니다. 정부는 **2028년 상반기 5%**까지 추가 인하해 암 등 다른 중증질환과 같은 수준으로 맞출 계획입니다([[정책브리핑|https://www.korea.kr/news/policyNewsView.do?newsId=148974989]])."], "actions": [["BD·고객사 알림", "희귀의약품·고가 항암제·CGT 보유 제약사에 환자 부담 감소에 따른 처방 수요와 **위험분담(RSA) 환급 구조의 영향**을 정리한 분석 레터를 제공할 수 있습니다."], ["계약·소송 체크", "환자지원프로그램(PSP)이나 본인부담 지원 프로그램이 **경제적 이익 제공(약사법 제47조 제2항)이나 환자 유인(의료법 제27조 제3항)에 해당할 소지**가 없는지, 본인부담 감소에 맞춰 지원 규모·방식을 재점검할 필요가 있습니다."], ["강의·연구 소재", "본인부담률의 근거(국민건강보험법 제44조, 시행령 제19조·별표 2)와 **건정심 의결–입법예고–국무회의**로 이어지는 보장성 확대 입법 절차를 설명하는 사례로 적합합니다."]], "analysis": {"bg": "2026년 1월 「희귀·중증난치질환 지원 강화방안」과 9월 「건강보험 보장 1단계 혁신방안」의 후속 조치로, 9월 건정심 의결 → 11.4.~16. 입법예고 → **11.24. 국무회의 의결**을 거쳤습니다([[뉴시스|https://www.newsis.com/view/NISX20260907_0003779938]], [[정책브리핑|https://www.korea.kr/news/policyNewsView.do?newsId=148974989]]).", "issue": "본인부담률은 국민건강보험법 제44조의 위임에 따라 시행령 제19조 및 별표 2에서 정하므로 **시행령 개정만으로 시행이 가능**합니다. 비급여·식대가 제외되는 만큼 고가 비급여 치료제의 급여 진입 유인이 커질 것으로 보이며, 제약사가 운영하는 본인부담 지원은 부담 감소로 필요성이 줄어드는 반면 **리베이트 해당성 판단은 그대로 유지**된다는 점에 유의해야 합니다.", "stake": "환자단체는 환영하고 있으나 재정 당국은 지출 증가 관리를 강조할 것으로 보이며, 고가 희귀의약품의 급여 등재 협상에서 **재정영향 분석의 전제가 달라질 수** 있습니다. 산정특례 등록 기준과 재등록 절차를 둘러싼 민원·분쟁도 늘어날 가능성이 있습니다.", "next": "12.1. 시행(요양기관 청구 시스템 반영) → 2028년 상반기 5% 2단계 인하가 예정되어 있습니다. 고객사별 **RSA 계약의 환자 부담 연동 조항과 PSP 운영지침** 개정 여부를 12월 중 점검하는 것이 바람직합니다."}, "sources": [["메디파나뉴스 422569", "https://www.medipana.com/news/articleView.html?idxno=422569"], ["헤럴드경제", "https://biz.heraldcorp.com/article/10947457"], ["정책브리핑", "https://www.korea.kr/news/policyNewsView.do?newsId=148974989"]], "viz": [{"type": "bars", "title": "본인부담률 단계 인하", "unit": "%", "max": 10, "rows": [{"label": "현행", "v": 10, "text": "10% · 연평균 75만 원", "tone": "watch"}, {"label": "12.1. 진료분부터", "v": 7, "text": "7% · 연평균 53만 원", "tone": "accent"}, {"label": "2028년 상반기(계획)", "v": 5, "text": "5%", "tone": "muted"}]}, {"type": "stats", "tiles": [{"v": "136만 명", "label": "산정특례 대상"}, {"v": "22만 원", "label": "1인당 연평균 경감"}, {"v": "3,000억 원", "label": "연간 소요 재정"}]}]}, {"id": "t5", "tier": 1, "no": 5, "badge": "NEW · 24h", "btype": "new", "area": 1, "area2": 4, "urg": "now", "title": "12.1. 릭시아나 등 45품목 약가인하(오리지널 약 30%↓)…도매 실물반품 마감 내일(11.25.)", "paras": ["12월 1일부터 릭시아나정 등 **45개 품목**의 상한금액이 인하됩니다. 릭시아나정 30mg·60mg은 정당 **2,032원→1,422원**, 15mg은 **812원→568원**으로 약 30% 내려가며, 대웅제약 젤토파정은 회사 측이 자진인하를 신청한 것으로 알려졌습니다([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549724]]).", "일부 도매 거래처는 실물반품 마감을 **11.25.(서울 일부 13시, 수원 일부 16시)**로 정했고, 자동보상은 대체로 **직전 2개월 매출수량의 30%**(부산 일부는 3개월의 20%) 기준이 안내되고 있습니다. 인하 후 가격은 종전가의 정확히 70% 수준(2,032원×0.7≈1,422원)이어서, 후발 제네릭 64품목 등재([[데일리팜|https://m.dailypharm.com/user/news/343715]])에 따른 특허만료 오리지널 상한금액 조정이 작동한 사례로 보입니다."], "actions": [["BD·고객사 알림", "도매·체인약국 고객사에 **거래처별 반품 마감(11.25.)**과 자동보상 기준을 안내하고, 오리지널 보유 제약사에는 특허만료 이후 단계별 상한금액 조정 일정을 예측해 제공할 수 있습니다."], ["계약·소송 체크", "약가인하 차액 손실은 법령상 보상 의무가 없고 거래 당사자 간 계약·관행에 따르므로, 제약–도매–약국 간 **차액보상 조항(기준 수량·기간·서류반품 인정)**을 정비해 분쟁을 예방할 필요가 있습니다."], ["강의·연구 소재", "특허만료 의약품의 약가 조정 구조와 **제네릭 등재에 따른 오리지널 약가 연동**을 실제 수치로 설명하는 사례로 활용할 수 있습니다."]], "analysis": {"bg": "릭시아나 물질특허 만료(11.10.) 이후 후발약 64품목이 365~1,422원으로 등재되었고([[데일리팜|https://m.dailypharm.com/user/news/343715]]), 같은 날 동성제약 리베이트 26품목 인하와 요양급여 세부사항 개정 시행이 겹쳐 **12.1. 전후 유통 현장의 정산 부담**이 커질 것으로 보입니다.", "issue": "「약제의 결정 및 조정 기준」상 특허만료 오리지널의 상한금액 조정 규정이 적용된 것으로 보이며, **혁신형 제약기업 가산 등 예외 요건 해당 여부**가 품목별 인하율 차이를 낳습니다. 재고 차액 손실은 공법상 보상 대상이 아니어서 결국 **거래계약의 해석 문제로 귀결**됩니다.", "stake": "약국은 짧은 반품기한과 실물반품 요구로 업무 부담을 호소해 왔고([[데일리팜|https://dailypharm.com/user/news/334331]]), 도매는 제약사 보상 지연 리스크를 안고 있습니다. 젤토파정 자진인하처럼 **경쟁 품목의 선제적 가격 대응**이 이어질 가능성도 있습니다.", "next": "11.25. 반품 마감 → 12.1. 시행 → 1~3개월 차액정산이 예상됩니다. 거래처별 마감 시각이 달라 분쟁 발생 시 **마감 공지의 도달 여부와 계약상 근거**를 확인하는 것이 출발점이 될 것으로 생각됩니다."}, "sources": [["약사공론 549724", "https://www.kpanews.co.kr/news/articleView.html?idxno=549724"], ["데일리팜 343715", "https://m.dailypharm.com/user/news/343715"]], "viz": [{"type": "bars", "title": "릭시아나정 상한금액(정당)", "unit": "원", "rows": [{"label": "30mg·60mg", "from": 2032, "to": 1422}, {"label": "15mg", "from": 812, "to": 568}]}, {"type": "timeline", "title": "정산 일정", "events": [{"date": "11.10.", "label": "물질특허 만료 · 후발약 등재", "state": "done"}, {"date": "11.25.", "label": "도매 실물반품 마감(거래처별)", "state": "now"}, {"date": "12.1.", "label": "상한금액 인하 시행", "state": "next"}]}]}, {"id": "s6", "tier": 2, "no": 6, "badge": "NEW · 24h", "btype": "new", "area": 4, "urg": "watch", "title": "상비약은 '무약촌 24시간 요건 완화'만 소위 통과…품목 상한 20개 유지, 약물운전·청소년 OTC는 계속심사", "summary": "한지아·이양수 의원안 가운데 약국과 24시간 판매점이 모두 없는 무약촌에 한해 **24시간 연중무휴 등록요건을 완화**하는 부분만 통과했고, **품목 상한 20개는 그대로 유지**되었습니다. 약물운전 방지와 **청소년 일반의약품 복약지도 의무화 법안은 계속심사**로 결정되었습니다([[데일리팜|https://dailypharm.com/user/news/344996]]).", "impl": "편의점·상비약 제조사는 예외 지역을 정할 **복지부령 의견 제출**을, 약국 고객은 약물운전 복약지도 시행규칙(과태료 100만 원 이하) 개정 동향을 함께 대비할 필요가 있습니다.", "analysis": {"bg": "복지부는 품목 상한의 하위법령 위임에는 반대하고 **판매점포 규제 완화에는 찬성**했으며([[데일리팜|https://dailypharm.com/user/news/344929]]), 군부대·공항은 고시 개정으로 대응하겠다고 예고했습니다.", "issue": "약사법 제44조의2(안전상비의약품) 및 판매자 등록요건의 예외를 법률에 두고 구체적 지역을 복지부령에 위임하는 구조로, **위임 범위의 명확성**이 쟁점이 될 수 있습니다.", "stake": "약사회는 **법 개정 없이 특수장소 지정으로 충분**하다고 주장했고([[데일리팜|https://dailypharm.com/user/news/344911]]), 편의점업계의 품목 확대 요구는 계속될 것으로 보입니다.", "next": "전체회의·법사위 일정과 **약물운전 법안의 차기 소위 재상정 여부**, 법제처 심사 중인 복약지도 시행규칙 공포 시점([[데일리팜|https://dailypharm.com/user/news/344074]])을 확인해야 합니다."}, "sources": [["데일리팜 344996", "https://dailypharm.com/user/news/344996"], ["데일리팜 344929", "https://dailypharm.com/user/news/344929"]], "viz": [{"type": "status", "title": "11.24. 소위 처리 결과", "rows": [{"label": "무약촌 24시간 등록요건 완화", "state": "ok", "tag": "통과"}, {"label": "품목 상한 20개 삭제·위임", "state": "neutral", "tag": "현행 유지"}, {"label": "약물운전 복약지도 의무화", "state": "hold", "tag": "계속심사"}, {"label": "청소년 일반약 복약지도", "state": "hold", "tag": "계속심사"}]}]}, {"id": "s7", "tier": 2, "no": 7, "badge": "UPDATE · 후속", "btype": "update", "area": 4, "urg": "watch", "title": "한의사 X-ray 의료법 개정안(의안번호 2213463): 의·한 국회 앞 맞불…소위 처리 결과는 25일 확인 필요", "summary": "24일 의협은 궐기대회와 한특위 폐기 촉구로, 한의협은 기자회견으로 맞섰습니다. 개정안은 한의사도 **진단용 방사선 발생장치 안전관리책임자**를 맡을 수 있도록 하는 내용이며, 복지부는 신중검토 입장입니다. 저녁 기준 **소위 처리 결과는 보도로 확인되지 않았습니다**([[지디넷코리아|https://zdnet.co.kr/view/?no=20261124151635]], [[메디파나뉴스|https://www.medipana.com/news/articleView.html?idxno=422499]], [[병원신문|http://www.khanews.com/news/articleView.html?idxno=253141]]).", "impl": "결과 확인 전까지 의견서·강의 자료에서 **통과 여부를 단정하지 말고**, 25일 회의록·후속 보도로 확인한 뒤 교안을 갱신하는 것이 안전합니다.", "analysis": {"bg": "한의사의 초음파 진단기기 사용을 무면허 의료행위로 보지 않은 **대법원 2022. 12. 22. 선고 2016도21314 전원합의체 판결** 이후 현대 의료기기 사용 범위가 입법 쟁점으로 확장되었습니다([[뉴스토마토|http://www.newstomato.com/ReadNews.aspx?no=1321426]]).", "issue": "의료법 제37조와 「진단용 방사선 발생장치의 안전관리에 관한 규칙」상 **안전관리책임자 자격 확대 문제**이자, 의료법 제27조의 면허 범위 해석과 맞닿아 있습니다.", "stake": "의협은 이원적 면허체계 훼손을, 한의협은 진단 정확성과 진료 편의를 내세우고 있어 계속심사 시 **갈등이 장기화될 가능성이 큽니다**.", "next": "**25일 이후 소위 결과(계속심사·수정의결) 확인** → 계속심사 시 차기 소위 상정 여부를 추적해야 합니다."}, "sources": [["지디넷코리아", "https://zdnet.co.kr/view/?no=20261124151635"], ["메디파나뉴스 422499", "https://www.medipana.com/news/articleView.html?idxno=422499"]], "viz": [{"type": "status", "title": "처리 현황", "rows": [{"label": "한의사 진단용 방사선 안전관리책임자 허용", "state": "warn", "tag": "결과 미확인"}]}]}, {"id": "s8", "tier": 2, "no": 8, "badge": "UPDATE · D-3", "btype": "update", "area": 4, "urg": "now", "title": "네트워크약국 방지법 11.27. 시행: '어떠한 명목으로도 둘 이상의 약국 개설·운영 금지'", "summary": "개정 약사법 제21조 제1항은 **개설뿐 아니라 운영까지** 금지하도록 문언을 바꾸었고, 약국 명칭·표시광고 제한은 **12.23.**, 개설등록 심사 강화는 **2027. 4. 21.**부터 적용됩니다. 복지부는 불법 약국 상시 모니터링 전담 부서와 특사경 권한 부여까지 검토하고 있습니다([[데일리팜|https://dailypharm.com/user/news/344276]], [[데일리팜|https://dailypharm.com/user/news/344271]]).", "impl": "창고형·프랜차이즈형 약국과 투자자본이 결합된 고객사는 시행 전 **지분·경영지배 구조와 컨설팅·임대차 계약의 '운영 관여' 조항**을 즉시 점검해야 합니다.", "analysis": {"bg": "외부자본의 약국 침투와 창고형 약국 확산에 대응한 입법으로, 약사회 비대위는 **신고센터 활성화**와 법률 해석 사례 검토에 착수했습니다([[데일리팜|https://dailypharm.com/user/news/344271]]).", "issue": "의료법 제33조 제8항의 1인 1개소 원칙을 합헌으로 본 헌법재판소 2019. 8. 29. 선고 2014헌바212 등 결정의 논리가 약국 '운영' 금지 해석에도 참고될 것으로 보이며, **'운영'의 판단 기준(경영지배·수익귀속)이 핵심 쟁점**입니다.", "stake": "제약업계가 창고형 약국을 새 유통채널로 받아들이는 흐름도 있어 **프랜차이즈화 차단의 실효성**에 대한 우려가 제기됩니다.", "next": "**11.27. 시행 → 12.23. 명칭·표시광고 제한 → 2027. 4. 21. 개설등록 심사 강화** 순으로 단계 적용됩니다."}, "sources": [["데일리팜 344276", "https://dailypharm.com/user/news/344276"], ["데일리팜 338820", "https://dailypharm.com/user/news/338820"]], "viz": [{"type": "timeline", "title": "단계별 시행", "events": [{"date": "11.27.", "label": "둘 이상 약국 개설·운영 금지", "state": "now"}, {"date": "12.23.", "label": "약국 명칭·표시광고 제한", "state": "next"}, {"date": "2027. 4. 21.", "label": "개설등록 심사 강화", "state": "next"}]}]}, {"id": "s9", "tier": 2, "no": 9, "badge": "NEW · 24h", "btype": "new", "area": 2, "urg": "watch", "title": "식약처, 조직은행 규정 개정안 행정예고: 이식 환자 부작용 직접 신고·갱신허가 유효기간 명확화(의견 12.14.)", "summary": "「조직은행 허가 및 인체조직 안전관리 등에 관한 규정」 개정안은 인체조직을 이식받은 환자가 **부작용을 직접 신고**할 수 있도록 절차와 서식을 마련하고, 조직은행 **갱신허가 유효기간을 종전 만료일 다음 날부터 3년**으로 명확히 하는 내용입니다. 의견 제출은 **12월 14일**까지입니다([[간호사신문|https://www.nursenews.co.kr/news/articleView.html?idxno=47240]], [[보도참고|https://dazabi.com/insurance_magazine/article.php?id=48190]]).", "impl": "조직은행·이식의료기관·인체조직 수입사는 **부작용 접수·보고 SOP**와 갱신허가 관리대장을 개정하고, 필요 시 의견을 제출할 수 있습니다.", "analysis": {"bg": "식약처는 부작용 정보 수집 체계를 의료기관 보고 중심에서 **환자 직접 신고까지 넓히는 방향**으로 관리 체계를 정비하고 있습니다.", "issue": "인체조직안전 및 관리 등에 관한 법률에 따른 부작용 보고 의무와 **갱신허가 공백 기간의 처리 문제**가 실무상 쟁점입니다.", "stake": "환자 직접 신고 확대로 보고 건수가 늘어나면 **인과관계 평가와 제조물책임 분쟁 대응 부담**이 커질 수 있습니다.", "next": "**12.14. 의견마감** → 고시 확정·시행 시점을 확인해야 합니다."}, "sources": [["간호사신문 47240", "https://www.nursenews.co.kr/news/articleView.html?idxno=47240"], ["식약처 보도참고", "https://dazabi.com/insurance_magazine/article.php?id=48190"]], "viz": [{"type": "timeline", "events": [{"date": "11.24.", "label": "행정예고", "state": "done"}, {"date": "12.14.", "label": "의견 제출 마감", "state": "next"}]}]}, {"id": "s10", "tier": 2, "no": 10, "badge": "NEW · 24h", "btype": "new", "area": 2, "urg": "watch", "title": "식약처장, HK이노엔 오송공장 방문…대용량 수액제 '매개변수기반 출하(PR)' 적용 3개사 간담회", "summary": "PR은 검증된 멸균공정의 **중요 공정변수와 공정관리 결과로 무균성을 보증**하는 방식으로, 대용량 수액제의 무균시험을 대체해 출하 기간을 줄이고 **수급 안정**을 지원하려는 제도입니다([[보도참고|https://dazabi.com/insurance_magazine/article.php?id=48178]], [[데일리메디|https://dailymedi.com/news/news_view.php?wr_id=932329]]).", "impl": "무균의약품 제조사는 PR 도입 시 공정 밸리데이션·변경관리 문서화 수준이 GMP 실사의 핵심이 되므로 **데이터 완전성 체계를 선제 점검**할 필요가 있습니다.", "analysis": {"bg": "식약처는 무균의약품 GMP 관리를 **'시험 중심'에서 '공정·시스템 중심'으로 전환**하고 있으며, 대용량 수액제가 첫 적용 분야입니다([[데일리팜|https://dailypharm.com/user/news/334238]]).", "issue": "「의약품 등의 안전에 관한 규칙」상 GMP 기준과 출하 승인 요건의 대체 근거, **공정 일탈 시 회수·책임 판단 기준**이 쟁점입니다.", "stake": "업계는 출하 리드타임 단축을 환영하지만, 데이터 무결성 하자가 발견될 경우 **행정처분 리스크는 오히려 커질 수** 있습니다.", "next": "**적용 품목 확대 여부**와 기술보급 교육, 후속 가이드라인 개정을 추적합니다."}, "sources": [["식약처 보도참고", "https://dazabi.com/insurance_magazine/article.php?id=48178"]]}, {"id": "s11", "tier": 2, "no": 11, "badge": "NEW · 24h", "btype": "new", "area": 3, "area2": 1, "urg": "watch", "title": "심평원–의협 간담회: 초·재진 진찰료 산정기준·검체검사 위수탁 구분지급·실시간 의료이용 관리 논의", "summary": "심평원은 23일 의협과 간담회를 열어 **초·재진 진찰료 산정기준**, **검체검사 위·수탁 비용의 구분지급 방식**, 실시간 의료이용 관리제도 운영을 논의했다고 24일 밝혔습니다. 개별 급여기준 변경 여부와 **시행 일정은 확정되지 않았습니다**([[뉴스핌|https://www.newspim.com/news/view/20261124001198]], [[라포르시안|https://www.rapportian.com/news/articleView.html?idxno=242826]]).", "impl": "11.23. 계약신고 개시에 이어 구분지급 세부기준이 정해지는 단계이므로, 수탁검사기관·의원 고객의 **정산 구조와 계약서를 함께 재설계**할 시점입니다.", "analysis": {"bg": "10월 건정심은 의원급 위탁기관에 임상결과 분석·관리료 **회당 1,400원(환자당 연 4회)**을 두고, 공단이 위탁·수탁기관에 검사료를 **직접 나누어 지급하는 방식**을 의결했습니다([[데일리메디|https://www.dailymedi.com/news/news_view.php?wr_id=941991]]).", "issue": "구분지급 이후에도 수탁기관이 위탁기관에 할인·무상지원을 제공하면 **의료법상 경제적 이익 제공 및 부당청구 문제**가 될 수 있으며, 청구는 위탁기관 일괄 방식이 유지됩니다.", "stake": "개원가는 **관리료 수준이 손실 보전에 부족**하다고 보고, 대형 수탁기관은 출혈 경쟁 완화를 기대합니다.", "next": "**12.6. 위탁기준 개정안 의견마감** → 세부 급여기준 고시 → 시행 순으로 확인합니다."}, "sources": [["뉴스핌", "https://www.newspim.com/news/view/20261124001198"], ["라포르시안 242826", "https://www.rapportian.com/news/articleView.html?idxno=242826"]], "viz": [{"type": "stats", "tiles": [{"v": "1,400원", "label": "의원 분석·관리료(회당)"}, {"v": "연 4회", "label": "환자당 산정 한도"}, {"v": "12.6.", "label": "위탁기준 의견마감"}]}]}, {"id": "s12", "tier": 2, "no": 12, "badge": "UPDATE · 후속", "btype": "update", "area": 1, "urg": "now", "title": "요양급여 세부사항 개정 12.1. 시행(의견 11.24. 마감) · 비아트리스 '티올라' 12월 등재 · 림카토주 고가약 관리 대상 편입", "summary": "보험 약제 요양급여 세부사항 개정안은 **11.24.까지 의견을 받고 12.1. 시행**될 예정이며, 약사공론은 비아트리스 '티올라'의 **12월 급여 등재**와 CAR-T 치료제 림카토주의 **고가약 관리 대상 포함**을 보도했습니다([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549463]]).", "impl": "12.1. 고시 반영 품목의 급여기준 변경으로 **삭감·환수 리스크**가 생길 수 있으므로 병원·약국 고객에 기준 변경 사항을 안내할 필요가 있습니다.", "analysis": {"bg": "림카토주는 1회 투여 상한금액 **2억 8,001만 6,050원**으로 12.1. 급여 적용을 앞두고 있습니다([[팜뉴스|https://www.pharmnews.com/news/articleView.html?idxno=308191]]).", "issue": "고가약 관리 대상 편입은 투여기관 요건, 사후 성과평가·환급 조건과 연결되어 **요양급여기준 위반 시 환수 근거**가 됩니다.", "stake": "투약 거점병원은 사전승인·성과 데이터 제출 부담이, 제약사는 **성과기반 환급 리스크**가 커집니다.", "next": "12.1. 시행 고시 원문에서 **품목별 변경 조항**을 확인합니다."}, "sources": [["약사공론 549463", "https://www.kpanews.co.kr/news/articleView.html?idxno=549463"]], "viz": [{"type": "stats", "tiles": [{"v": "2억 8,002만 원", "label": "림카토주 1회 상한금액(반올림)"}, {"v": "12.1.", "label": "급여·세부사항 시행"}]}]}, {"id": "s13", "tier": 2, "no": 13, "badge": "NEW · 24h", "btype": "new", "area": 5, "area2": 4, "urg": "watch", "title": "바로팜, 회생 중인 정우신약 최종 인수예정자 선정…신주 100억 원 인수, 플랫폼의 제조업 수직계열화", "summary": "바로팜은 정우신약이 새로 발행하는 **2,000만 2,000주를 주당 500원(총 100억 100만 원, 자기자본의 15.15%)**에 인수하며, 계약금 10억 원 납입 후 회생계획 인가 시 잔금 90억 원을 내고 **2027년 상반기 종결**을 목표로 합니다. 정우신약은 충남 아산 공장과 **한방 60여 종·일반의약품 30여 종** 허가를 보유하고 있습니다([[데일리팜|https://dailypharm.com/user/news/344936]], [[바이오타임즈|https://www.biotimes.co.kr/news/articleView.html?idxno=36422]]).", "impl": "의약품 유통 플랫폼의 제조사 인수는 특수관계 거래·공정거래 이슈와 회생계획 인가 리스크를 동시에 안고 있어, 유사 딜 자문 시 **인가 불확실성에 대한 해제조건 설계**가 필요합니다.", "analysis": {"bg": "정우신약은 7월 대전회생법원의 회생절차 개시 후 인가 전 M&A를 추진했고([[데일리팜|https://dailypharm.com/user/news/341167]]), 공개경쟁입찰 참여자가 없어 **조건부 투자계약자인 바로팜이 인수예정자로 확정**되었습니다.", "issue": "채무자회생법상 회생계획에 의한 신주발행 방식으로, **채권 확정·관계인집회 가결·법원 인가가 거래 종결의 선행조건**입니다.", "stake": "플랫폼–도매–제조 수직계열화가 약국 공급 조건과 경쟁 구도에 미칠 영향에 대해 **약사회·경쟁 도매업계의 견제**가 예상됩니다.", "next": "**관계인집회 일정과 인가 결정**, 바로팜 상장 공모 자금 사용계획 변동을 추적합니다."}, "sources": [["데일리팜 344936", "https://dailypharm.com/user/news/344936"], ["데일리팜 344937", "https://dailypharm.com/user/news/344937"], ["바이오타임즈 36422", "https://www.biotimes.co.kr/news/articleView.html?idxno=36422"]], "viz": [{"type": "split", "title": "인수대금 구조", "unit": "억 원", "parts": [{"label": "계약금(납입 완료)", "v": 10, "tone": "accent"}, {"label": "잔금(회생계획 인가 후)", "v": 90, "tone": "muted"}]}]}, {"id": "s14", "tier": 2, "no": 14, "badge": "NEW · 24h", "btype": "new", "area": 5, "urg": "watch", "title": "중기부·홍릉강소특구·경희의료원·대웅제약 등 7자 협약: 제약바이오 중소벤처 공동개발·임상검증·투자 연계", "summary": "중소벤처기업부는 24일 홍릉강소특구·경희대·경희의료원·대웅제약·엠아이텍·시너지아이비투자와 **제약바이오 중소벤처기업의 기술사업화·해외시장 진출**을 위한 업무협약을 체결했습니다([[보도자료|https://dazabi.com/insurance_magazine/article.php?id=48191]]).", "impl": "협약 기반 공동개발·임상검증에서는 **성과물 귀속, 기술료, 공동연구 데이터 활용 범위**를 개별 계약으로 구체화해야 분쟁을 줄일 수 있습니다.", "analysis": {"bg": "정부 주도의 개방형 혁신 협력 모델로, 대형 제약사·병원·투자사가 **스타트업 파이프라인에 조기 참여하는 구조**입니다.", "issue": "국가연구개발혁신법상 연구개발성과 소유·기술료 규정과 민간 공동개발계약의 **IP 조항이 충돌하지 않도록 설계**해야 합니다.", "stake": "스타트업은 협상력 열위로 IP 양도 압박을 받을 수 있어 **옵션·우선협상권 조항의 균형**이 중요합니다.", "next": "협약 **후속 지원사업 공고**와 참여 기업 선정 일정을 확인합니다."}, "sources": [["중기부 보도자료", "https://dazabi.com/insurance_magazine/article.php?id=48191"]]}, {"id": "s15", "tier": 2, "no": 15, "badge": "NEW · 24h", "btype": "new", "area": 4, "urg": "watch", "title": "[판례해설] 미용·서화문신의 무면허 의료행위 해당 여부: 대법원 2026. 5. 21. 선고 2021도15611, 2022도13370 전원합의체 판결", "summary": "법률신문은 24일 통상적인 미용문신과 서화문신이 무면허 의료행위에 해당하는지에 관해 **종합적 고려요소**를 제시한 대법원 전원합의체 판결의 해설을 게재했습니다([[법률신문|https://www.lawtimes.co.kr/news/articleView.html?idxno=229676]]).", "impl": "피부미용·에스테틱·의료기기 고객사의 비의료인 시술 서비스 설계 시 **의료행위성 판단 기준을 재점검**하고, 보건의약관계법규 강의의 의료행위 개념 파트에 반영할 만합니다.", "analysis": {"bg": "문신 시술을 의료행위로 본 종래 판례 이후 사회적 인식 변화와 입법 논의가 이어지면서 전원합의체가 **판단 기준을 다시 정리**했습니다.", "issue": "의료법 제27조 제1항의 의료행위 개념(보건위생상 위해 우려)에 관한 판단 구조가 쟁점이며, 시술 방법·도구·부위·위험성 등의 고려요소가 **다른 경계 영역에도 원용될 가능성**이 있습니다.", "stake": "의료계는 **감염·부작용 관리 공백**을, 문신업계는 직업 자유와 제도화를 강조합니다.", "next": "판결 원문의 판단요소를 정리해 반영구 화장·피부관리 등 **유사 영역 자문 기준표**로 활용할 수 있습니다."}, "sources": [["법률신문 229676", "https://www.lawtimes.co.kr/news/articleView.html?idxno=229676"]]}, {"id": "s16", "tier": 2, "no": 16, "badge": "UPDATE · 후속", "btype": "update", "area": 4, "urg": "watch", "title": "일반범죄 금고 이상 형 의사면허 취소 조항, 하급심 판단 엇갈려: 행정12부 '합헌 취지' vs 다른 재판부 위헌제청", "summary": "서울행정법원 행정12부는 음주·무면허운전으로 징역형 집행유예가 확정된 의사의 면허취소 사건에서 **원고 패소 및 위헌법률심판제청신청 기각** 판결을 했고(서울행정법원 2026. 11. 12. 선고 2026구합53352 판결), 다른 재판부는 같은 조항에 대해 **위헌법률심판을 제청**한 것으로 보도되었습니다([[법률신문|https://www.lawtimes.co.kr/news/articleView.html?idxno=229520]], [[법률신문|https://www.lawtimes.co.kr/news/articleView.html?idxno=229803]]).", "impl": "의료인 형사사건 변론 시 금고 이상 형(집행유예 포함) 선고가 곧 면허취소로 이어진다는 점을 전제로 양형 전략을 세우고, 헌재 결정 전까지 **처분 집행정지 신청을 적극 검토**할 필요가 있습니다.", "analysis": {"bg": "2023년 5월 개정 의료법은 업무상과실치사상죄를 제외한 **모든 범죄로 금고 이상의 형을 선고받은 경우**를 결격·면허취소 사유로 확대했습니다.", "issue": "의료법 제8조 및 제65조 제1항 단서 제1호의 **과잉금지원칙 위반 여부와 직업의 자유 침해 여부**가 핵심 쟁점입니다.", "stake": "의협은 범죄 책임과 진료 자격의 분리를 주장하고, 정부는 **의료인 신뢰 확보라는 공익**을 강조합니다.", "next": "헌법재판소 **위헌법률심판 사건 접수·심리 경과**와 다른 행정법원 사건의 재판 정지 여부를 추적합니다."}, "sources": [["법률신문 229520", "https://www.lawtimes.co.kr/news/articleView.html?idxno=229520"], ["법률신문 229803", "https://www.lawtimes.co.kr/news/articleView.html?idxno=229803"]], "viz": [{"type": "status", "title": "하급심 판단", "rows": [{"label": "서울행정법원 행정12부(2026구합53352)", "state": "neutral", "tag": "합헌 취지 · 제청신청 기각"}, {"label": "다른 재판부(보도)", "state": "warn", "tag": "위헌법률심판 제청"}]}]}, {"id": "s17", "tier": 2, "no": 17, "badge": "UPDATE · 후속", "btype": "update", "area": 3, "urg": "watch", "title": "CSO 첫 실태조사 응답률 2%·평균 수수료율 42.9% → 위탁계약서 표준화·재위탁 요건 강화 예고, 의료기기업계도 대응", "summary": "복지부 첫 CSO 실태조사는 조사 대상 **2만 14개 업체 중 396곳만 응답(2.0%)**했고, 표본 446품목의 **평균 수수료율은 42.9%, 50% 이상 품목이 140개(31.4%)**로 확인되었습니다. 정부·국회는 위탁계약서 표준화와 재위탁 요건 강화를 예고했고, 의료기기산업협회도 CSO·간납 규제 대응을 논의했습니다([[팜뉴스|https://www.pharmnews.com/news/articleView.html?idxno=306753]], [[데일리팜|https://dailypharm.com/user/news/343192]], [[메디파나뉴스|https://www.medipana.com/news/articleView.html?idxno=422327]]).", "impl": "제약·의료기기 고객사는 표준계약서 도입 전이라도 **재위탁 사전승인, 수수료 산정 근거, 지출보고서 증빙 보관 조항**을 위탁계약에 선반영하는 것이 바람직합니다.", "analysis": {"bg": "CSO 신고제 시행(2024. 10. 19.) 이후 첫 실태조사였으나 **위탁계약서 약 98만 건이 표준화되지 않아** 분석에 한계가 있었습니다.", "issue": "약사법 제47조 제2항(경제적 이익 제공 금지)과 판촉영업자 신고·교육·지출보고 의무, **위탁사의 관리책임 명문화**가 쟁점입니다.", "stake": "1인 CSO가 전체의 약 41%로 추정되어 관리 사각지대가 크고, **고율 수수료는 리베이트 재원으로 의심받기 쉽습니다**.", "next": "복지부의 별도 조사 방안·전산 연계 계획 보고와 **후속 법안 발의**를 추적합니다."}, "sources": [["팜뉴스 306753", "https://www.pharmnews.com/news/articleView.html?idxno=306753"], ["메디파나뉴스 422327", "https://www.medipana.com/news/articleView.html?idxno=422327"]], "viz": [{"type": "bars", "title": "첫 CSO 실태조사 주요 수치", "unit": "%", "max": 50, "rows": [{"label": "실태조사 응답률", "v": 2.0, "text": "2.0%", "tone": "now"}, {"label": "평균 수수료율(표본 446품목)", "v": 42.9, "text": "42.9%", "tone": "watch"}, {"label": "수수료 50% 이상 품목 비중", "v": 31.4, "text": "31.4%", "tone": "watch"}, {"label": "1인 CSO 추정 비중", "v": 41.0, "text": "41%", "tone": "watch"}]}]}, {"id": "s18", "tier": 2, "no": 18, "badge": "UPDATE · 후속", "btype": "update", "area": 2, "urg": "watch", "title": "제넨셀 후속: 식약처, 서울아산병원 임상시험 업무정지 3개월(~2027. 2. 8.)·시험책임자 변경 처분", "summary": "식약처는 11. 9.자로 서울아산병원에 **업무정지 3개월과 시험책임자 변경** 처분을 내렸고(정지기간 2027. 2. 8.까지), 연락이 닿지 않던 투약자 22명 중 **14명의 건강상태를 확인**했으며 나머지 8명 확인을 이어가고 있습니다([[데이터경제|https://www.dataeconomy.co.kr/news/articleView.html?idxno=43944]], [[메디파나뉴스|https://www.medipana.com/news/articleView.html?idxno=419200]]).", "impl": "임상시험실시기관·CRO 고객은 시험책임자 교체 시 진행 중 임상의 **승인 변경·피험자 재동의 절차**와 위탁계약상 귀책 조항을 점검할 필요가 있습니다.", "analysis": {"bg": "식약처는 허위·조작 자료 검증체계와 사후 처벌 강화를 위한 정책연구를 발주했고([[의학신문|https://www.bosa.co.kr/news/articleView.html?idxno=3013852]]), 국회에서는 **임상 종료 후 1·3·5년 추적조사 의무화**를 담은 '제넨셀 방지법'이 발의되었습니다([[푸드투데이|https://www.foodtoday.or.kr/news/article.html?no=208432]]).", "issue": "약사법 제34조(임상시험 계획 승인) 및 의약품 등의 안전에 관한 규칙상 임상시험 실시기준 위반에 따른 **실시기관 행정처분의 범위**가 쟁점입니다.", "stake": "효력시험 수행기관에 대한 조치는 수사자료 확보 후 검토될 예정이어서 **추가 처분 가능성이 남아 있습니다**.", "next": "업무정지 기간 중 **진행 임상의 이관 처리**, 제도개선 정책연구 결과와 법안 심사를 추적합니다."}, "sources": [["데이터경제 43944", "https://www.dataeconomy.co.kr/news/articleView.html?idxno=43944"], ["메디파나뉴스 419200", "https://www.medipana.com/news/articleView.html?idxno=419200"]], "viz": [{"type": "stats", "tiles": [{"v": "3개월", "label": "업무정지(~2027. 2. 8.)"}, {"v": "14 / 22명", "label": "연락두절 투약자 건강 확인"}]}]}, {"id": "s19", "tier": 2, "no": 19, "badge": "UPDATE · D-30", "btype": "update", "area": 4, "urg": "now", "title": "비대면진료 본사업 12.24. 시행: 초진 7일·1회 30일 예외, 약 배송 5개 유형·시군구 제한, 10만 명 이상 플랫폼 인증", "summary": "하위법령은 초진 처방을 **원칙 7일, 1회에 한해 최대 30일**로 하고, 약 배송은 섬·벽지 거주자·장기요양 수급자·등록장애인·1·2급 감염병 환자·희귀질환자 **5개 유형**에 **시·군·구 단위**로 제한하며, 비만약 7개 성분·사후피임약 비대면 처방 제한과 **배송 재위탁 금지**, **누적 가입자 10만 명 이상 플랫폼 인증 의무**를 담았습니다([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=548611]], [[데일리팜|https://dailypharm.com/user/news/344333]]).", "impl": "플랫폼 고객은 인증 신청 요건과 약국 노출 규제([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=548716]])를, 의료기관·약국 고객은 **처방일수 예외 요건 기록 의무**를 12.24. 전에 정비해야 합니다.", "analysis": {"bg": "개정 의료법에 따른 제도화로 15년 만의 본사업 전환이며, **약 배송 전면 확대는 법 개정이 필요**해 결론이 나지 않았습니다.", "issue": "의료법 시행규칙·의료관계 행정처분 규칙 개정안의 처방 제한 품목, 약국 외 인도 범위, **중개매체 신고·인증 요건**이 쟁점입니다.", "stake": "약사회와 의협은 **30일 예외에 반대**했고, 플랫폼 업계는 배송 제한의 실효성을 문제 삼고 있습니다.", "next": "**하위법령 확정 공포 → 12.24. 시행** → 약 배송 확대 법안 논의를 확인합니다."}, "sources": [["약사공론 548611", "https://www.kpanews.co.kr/news/articleView.html?idxno=548611"], ["데일리팜 344333", "https://dailypharm.com/user/news/344333"]], "viz": [{"type": "stats", "tiles": [{"v": "7일", "label": "초진 처방 원칙"}, {"v": "30일", "label": "1회 예외 최대"}, {"v": "5개 유형", "label": "약 배송 허용 대상"}, {"v": "10만 명", "label": "플랫폼 인증 기준"}]}]}, {"id": "s20", "tier": 2, "no": 20, "badge": "UPDATE · D-8", "btype": "update", "area": 4, "urg": "now", "title": "「특수장소에서의 의약품 취급에 관한 지정」 고시 개정안: 군부대·공항 진토제 추가, 군무원 대리 취급(의견 12.2.)", "summary": "복지부는 군부대·지방 중소공항 등 약국이 없는 곳의 접근성 개선을 위해 **진토제를 취급 의약품에 추가**하고 **군무원의 대리 취급**을 허용하는 고시 개정안을 행정예고했으며, 의견은 고시안 **12.2.**, 관련 시행령 개정안 **12.22.**까지 받습니다([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=548752]]).", "impl": "약국 개설자 판매 원칙(약사법 제44조)에 대한 **특수장소 예외 운용 사례**로, 상비약 법률 개정 논의와 함께 강의·정책 의견서 소재로 활용할 수 있습니다.", "analysis": {"bg": "약사회는 이 고시 개정이 취약지 접근성 문제를 **법률 개정 없이 해결할 수 있음을 보여준다고 주장**하며 상비약 법 개정 중단을 요구했습니다([[데일리팜|https://dailypharm.com/user/news/344911]]).", "issue": "의약품 판매는 약국 개설자에게 한정되는 원칙(약사법 제44조)의 예외를 **고시로 확대하는 범위와 한계**가 쟁점입니다.", "stake": "국방·공항 운영기관은 환영하지만 약사회는 **취급자 관리·복약지도 공백**을 우려합니다.", "next": "**12.2. 고시안·12.22. 시행령안 의견마감** 후 확정 시점을 확인합니다."}, "sources": [["약사공론 548752", "https://www.kpanews.co.kr/news/articleView.html?idxno=548752"]], "viz": [{"type": "timeline", "events": [{"date": "12.2.", "label": "고시안 의견마감", "state": "next"}, {"date": "12.22.", "label": "시행령안 의견마감", "state": "next"}]}]}, {"id": "s21", "tier": 2, "no": 21, "badge": "NEW · 24h", "btype": "new", "area": 1, "urg": "watch", "title": "심평원 '자율형 분석심사' 선도사업(뇌혈관·심근경색) 참여신청 24일 18시 마감", "summary": "심평원은 뇌혈관·심근경색 진료의 **자율성을 확대**하는 자율형 분석심사 선도사업 참여기관을 모집했으며, 참여 신청서·운영계획서·참여 약정서 제출이 **11.24. 18시 마감**되었습니다([[뉴스핌|https://www.newspim.com/news/view/20261104000496]]).", "impl": "참여 병원 고객은 **약정서상 성과평가·자료제출 의무**와 기존 건별 심사 대비 환수 리스크 변화를 검토해 둘 필요가 있습니다.", "analysis": {"bg": "**건별 심사에서 분석심사로 전환**하는 심사체계 개편의 일환입니다.", "issue": "약정서 기반 심사 특례가 국민건강보험법상 요양급여비용 심사 권한과 어떻게 정합되는지, **약정 위반 시 효과**가 쟁점입니다.", "stake": "의료기관은 진료 자율성 확대를 기대하지만 데이터 제출 부담과 **사후 평가 리스크**를 우려합니다.", "next": "**참여기관 선정 결과**와 선도사업 운영지침 공개를 확인합니다."}, "sources": [["뉴스핌", "https://www.newspim.com/news/view/20261104000496"]]}], "must": [["교차고용 금지법 소위 수정의결", "'개설자 면허 범위 밖 업무 지시 금지' + 기존 35곳 적용 제외 + 연내 사회적 논의기구·6개월 합의안 → 법사위 단계 경과규정 문언 확인."], ["12.1. 약가 동시 변동", "릭시아나 등 45품목(종전가 70% 조정, 2,032원→1,422원)과 동성제약 리베이트 26품목(최대 20.4%) 인하 — 반품 마감 11.25., 리베이트 약가인하는 90일 제소기간·집행정지 검토."], ["희귀·중증난치 본인부담 10%→7% 국무회의 의결", "12.1. 진료분, 136만 명, 연 약 3,000억 원 — PSP·본인부담 지원 프로그램의 리베이트 해당성 재점검."], ["의료기사법 소위 통과·상비약 무약촌 완화 통과", "'지도에 따라' 정의·처방·의뢰 제외, 방문재활은 처방 전제·ICT 확인; 약물운전·청소년 OTC는 계속심사, 한의사 X-ray 결과는 11.25. 확인."], ["11.27.(D-3) 1인 1약국 개설·운영 금지 시행", "창고형·네트워크 약국 고객의 지분·경영지배 구조 점검 — 11.26.(D-2) 허가 수수료 의견마감, 12.2. 특수장소 고시 의견마감도 함께 관리."]], "quant": [{"id": "price", "label": "12.1. 약가인하", "unit": "%", "max": 35, "note": "청록: 특허만료 오리지널 조정(릭시아나, 종전가의 70%). 적색: 동성제약 리베이트 연동 인하. 표면 인하율 20.4%는 원 단위 절사 영향으로 보입니다.", "rows": [{"label": "릭시아나정 30·60mg", "v": 30.0, "text": "−30.0% · 2,032→1,422원", "tone": "accent"}, {"label": "릭시아나정 15mg", "v": 30.0, "text": "−30.0% · 812→568원", "tone": "accent"}, {"label": "동성에페리손정", "v": 20.4, "text": "−20.4% · 98→78원", "tone": "now"}, {"label": "세타돌정", "v": 20.0, "text": "−20.0% · 190→152원", "tone": "now"}, {"label": "동성아세클로페낙정", "v": 20.0, "text": "−20.0% · 160→128원", "tone": "now"}, {"label": "동성심바스타틴정", "v": 1.5, "text": "−1.5% · 670→660원", "tone": "now"}]}, {"id": "copay", "label": "희귀질환 본인부담", "unit": "%", "max": 10, "note": "산정특례 약 136만 명, 1인당 연평균 본인부담 75만→53만 원, 소요 재정 연 약 3,000억 원. 5%는 2028년 상반기 계획치입니다.", "rows": [{"label": "현행", "v": 10, "text": "10% · 연 75만 원", "tone": "watch"}, {"label": "12.1.~", "v": 7, "text": "7% · 연 53만 원", "tone": "accent"}, {"label": "2028 상반기", "v": 5, "text": "5% · 계획", "tone": "muted"}]}, {"id": "cso", "label": "CSO 실태", "unit": "%", "max": 50, "note": "복지부 첫 실태조사(2만 14개 업체 중 396곳 응답)와 국회 표본 분석 기준입니다.", "rows": [{"label": "실태조사 응답률", "v": 2.0, "text": "2.0%", "tone": "now"}, {"label": "평균 수수료율(표본 446품목)", "v": 42.9, "text": "42.9%", "tone": "watch"}, {"label": "수수료 50% 이상 품목 비중", "v": 31.4, "text": "31.4%", "tone": "watch"}, {"label": "1인 CSO 추정 비중", "v": 41.0, "text": "41.0%", "tone": "watch"}]}]}}}, {"index": {"id": "2026-11-24-am", "date": "2026-11-24", "edition": "am", "label": "오전판 09:22", "createdAt": "2026-11-24T09:22:00+09:00", "headline": "내일(11.25.) 기등재 약가 재평가 사전열람(차수조정·제외 건 제외)이 시작되고, 식약처가 세포·유전자치료제(CGT) 품질 보완 5,000건 분석을 공개한 가운데, 오늘(11.24.) 국회 복지위 법안소위(한의사 X-ray·교차고용 등)가 개회합니다.", "count": 20, "areaCounts": {"1": [1, 2], "2": [2, 5], "3": [0, 1], "4": [1, 2], "5": [0, 6]}}, "briefing": {"id": "2026-11-24-am", "date": "2026-11-24", "edition": "am", "label": "오전판 09:22", "createdAt": "2026-11-24T09:22:00+09:00", "data": {"date": "2026-11-24(화)", "edition": "오전판 09:22 · 아카이브 이관", "headline": "내일(11.25.) 기등재 약가 재평가 사전열람(차수조정·제외 건 제외)이 시작되고, 식약처가 세포·유전자치료제(CGT) 품질 보완 5,000건 분석을 공개한 가운데, 오늘(11.24.) 국회 복지위 법안소위(한의사 X-ray·교차고용 등)가 개회합니다.", "kpi": {"count": 20, "count_sub": "Tier 1 5건 · Tier 2 15건 (NEW 18 · UPDATE 2)", "today": "—", "today_sub": "아카이브 이관판(별도 집계 없음)", "dday": "오늘", "dday_sub": "11.24.(화) 국회 복지위 법안소위(한의사 X-ray·교차고용·상비약·약물운전·OTC)"}, "schedule": [["11.24.(화)", "오늘", "국회 복지위 법안소위(한의사 X-ray·교차고용·상비약·약물운전·OTC), 복지부 수혈의학 포럼, 산업약사회 PV 교육"], ["11.25~26", "D-1", "기등재 약제 상한금액 재평가 결과 제약사별 사전열람(차수조정·제외 건 별도 심의)"], ["11.26.(목)", "D-2", "식약처 의약품·생물의약품 허가·심사 수수료 규정 행정예고 의견마감"], ["11.30.(월)", "D-6", "한국유니온제약 회생 감자 신주 상장 · 신테카바이오 카이메라 계약 해지"], ["12.1.(화)", "D-7", "국산 CAR-T 치료제 '림카토주' 건강보험 급여 적용(2억 8,001만 6,050원)"], ["12.3.(목)", "D-9", "약제급여평가위원회(약평위) 기등재 약가 재평가 결과 상정 예정"], ["12.6.(일)", "D-12", "복지부 「검체검사 위탁에 관한 기준」 개정안(공고 제2026-870호) 의견마감"], ["12.16.(수)", "D-22", "첨단바이오 관련 규칙 입법예고 의견마감"], ["12.23.(수)", "D-29", "약국 명칭·표시광고 제한 개정 약사법 시행"], ["12.24.(목)", "D-30", "비대면진료 본사업 및 관리 고시 시행"]], "items": [{"id": "L1_1", "tier": 1, "no": 1, "badge": "NEW · 24h", "btype": "new", "title": "기등재 약가 재평가 결과 내일(11.25.) 공개…차수조정·제외 건은 별도 심의", "paras": ["건강보험심사평가원이 내일(11.25.)부터 26일까지 제약사별로 기등재 의약품 상한금액 재평가 결과 사전열람을 진행합니다([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81006]]). 이번 열람에서는 1~4년 차 단계별 인하 금액, 기준요건 인정 여부 및 국산 원료 직접생산 가산 적용 결과를 확인할 수 있습니다.", "다만 재평가 제외 및 차수조정 신청 건과 혁신형 제약기업 특례 기간 반영 일정은 이번 열람에서 빠지며, 12월 3일 약평위 상정 후 건보공단 2월 사전협상·3월 본협상을 거쳐 내년 4월 1일 인하를 목표로 합니다."], "actions": [["실무 액션", "제약사 고객사에 11.25.~26. 사전열람 체크리스트(단순 기재오류 vs 기준요건 이의신청 구분) 안내 / 차수조정·제외 건 후속 약평위 심의 및 4.1. 인하 고시 전 집행정지·취소소송 대비."]], "analysis": {"bg": "**정책 배경**: 기등재 의약품 상한금액 재평가의 실무 집행 일정이 구체화되었습니다.", "issue": "**법적 쟁점**: 이번 사전열람은 공식 처분이 아닌 사전 확인용이므로 단순 기재오류는 즉시 수정 요청하되, 기준요건·가산 적용 다툼은 후속 이의신청 절차를 통해 제기해야 합니다.", "stake": "**이해관계자·리스크**: 차수조정·제외 신청 결과가 동시에 공개되지 않아 제약사들의 내년 매출 영향 시뮬레이션 불확실성이 큽니다.", "next": "**향후 일정**: 11.25.~26. 사전열람 → 12.3. 약평위 상정 → 2027년 2월 사전협상 → 3월 본협상 → 4.1. 상한금액 인하 목표."}, "area": 1, "urg": "now", "sources": [["히트뉴스", "https://www.hitnews.co.kr/news/articleView.html?idxno=81006"]]}, {"id": "L1_2", "tier": 1, "no": 2, "badge": "NEW · 24h", "btype": "new", "title": "세포·유전자치료제(CGT) 품질 보완 5,000건…개발사 발목 잡은 CMC·IMPD 오류", "paras": ["식약처 세포유전자치료과가 최근 8년간 세포치료제 141건(보완 약 2,300건)을 포함해 CGT 신청 민원 321건에서 확인된 약 5,000건의 품질 보완 사례 분석 결과를 공개했습니다([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81028]]).", "바이러스 오염 시험을 배양 후·세척 전이 아닌 세척 후 검체로 시행해 검출 한계를 벗어난 사례나, 임상시험용 의약품 품질자료(IMPD)와 첨부자료 제조공정이 불일치한 사례가 다수였으며, 식약처는 자가점검 체크리스트를 배포할 계획입니다."], "actions": [["실무 액션", "첨단바이오·CGT 개발사 대상 식약처 신규 품질 체크리스트 기반 IND 사전 검수 자문 제안 / 검체 채취 시점·IMPD 정합성 필수 확인."]], "analysis": {"bg": "**정책 배경**: 11.23. 식약처 바이오의약품 인허가 지원 워크숍([[정책브리핑|https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790265&pWise=main&pWiseMain=L5]])에 이어 5,000건 보완 데이터를 정밀 공개했습니다.", "issue": "**법적 쟁점**: 첨단바이오법상 IMPD와 첨부자료 불일치는 자료 신뢰성 결여로 보완·반려 사유가 되며, 11.26. 마감되는 수수료 인상안(신규생물 2,071만 원)과 맞물려 보완 비용이 커집니다.", "stake": "**업계 리스크**: 재제조·재시험 시 IND 승인이 수개월 지연됩니다.", "next": "**향후 대응**: IND 제출 전 식약처 체크리스트('예·아니요·해당 없음') 기반 공정·밸리데이션·IMPD 교차 검증 필수."}, "area": 2, "urg": "now", "sources": [["히트뉴스", "https://www.hitnews.co.kr/news/articleView.html?idxno=81028"], ["정책브리핑", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790265&pWise=main&pWiseMain=L5"]]}, {"id": "L1_3", "tier": 1, "no": 3, "badge": "UPDATE · 후속", "btype": "update", "title": "오늘(11.24.) 복지위 법안소위 개회: 복지부 한의사 X-ray \"신중검토\" · 의약계 총력전", "paras": ["오늘(11.24.) 국회 복지위 법안소위가 열리는 가운데, 보건복지부가 한의사 X-ray 사용 허용 의료법 개정안에 \"신중검토\" 입장을 유지하고 있고([[의협신문|https://www.doctorsnews.co.kr/news/articleView.html?idxno=200186]]), 의협은 오늘 국회 앞 시위·궐기대회 경고로 맞서고 있습니다([[한국의약통신|https://www.kmpnews.co.kr/news/articleView.html?idxno=74357]]).", "약사회 역시 교차고용·편의점약 확대 등에 대해 \"취약지 해법은 법 개정 없이 공공심야약국으로 가능하다\"며 소위 위원 막판 설득에 총력을 기울이고 있습니다([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549668]], [[메디게이트뉴스|https://www.medigatenews.com/news/2978466328]])."], "actions": [["실무 액션", "오늘(11.24.) 오후 소위 통과·보류 결과 확인 후 의료법 제27조·약사법 제21조/제44조의2 자문·강의 교안 즉시 업데이트."]], "analysis": {"bg": "**배경·동향**: 복지부 신중검토 입장 유지 속에 의·한·약 직역 단체가 국회 앞에서 막판 여론전을 벌이고 있습니다.", "issue": "**법적 쟁점**: 한의사 X-ray는 의료법 제27조·안전관리규칙 개정이 수반되며, 교차고용 금지법은 한약사 개설 약국의 약사 고용·조제 범위를 제한합니다.", "stake": "**전망·대응**: 계속심사 vs 수정대안 표결 여부에 따라 즉각적인 직역 갈등 및 후속 입법 대응이 필요합니다."}, "area": 4, "urg": "now", "sources": [["의협신문", "https://www.doctorsnews.co.kr/news/articleView.html?idxno=200186"], ["한국의약통신", "https://www.kmpnews.co.kr/news/articleView.html?idxno=74357"], ["약사공론", "https://www.kpanews.co.kr/news/articleView.html?idxno=549668"], ["메디게이트뉴스", "https://www.medigatenews.com/news/2978466328"]]}, {"id": "L1_4", "tier": 1, "no": 4, "badge": "NEW · 24h", "btype": "new", "title": "\"톡신 국가핵심기술 해제 심의, '경과규정' 이유로 멈출 근거 없어\"…3년 8개월 공방", "paras": ["보툴리눔 톡신 국가핵심기술 지정 해제 논의가 3년 8개월째 지연되는 가운데, 산업부가 \"법률상 경과규정 개정 후 해제 여부를 검토하겠다\"고 밝히면서 입법 지연 시 해제 심의가 무기한 표류할 수 있다는 비판이 제기됐습니다([[팜뉴스|https://www.pharmnews.com/news/articleView.html?idxno=307961]]).", "최근 3년 톡신 수출 승인·신고 평균 소요일은 2023년 74일 → 2024년 61일 → 2025년 58일(최장 183일)로 집계돼 해외 임상·기술이전의 부담으로 작용하고 있습니다."], "actions": [["실무 액션", "톡신·에스테틱 고객사 해외 임상 시료 반출·기술이전 시 산업기술보호법상 수출 승인(평균 58일) 및 지난 6월 간소화 지침(심의기간 약 30일 단축) 활용 전략 자문."]], "analysis": {"bg": "**현황**: 2025년 수출 신청 51건 중 47건 승인(불승인 0건)됐으나 평균 58일 소요가 해외 사업 속도를 저해합니다.", "issue": "**법적 쟁점**: 경과규정 입법은 국회 권한이고 해제 심의는 산업부·전문위 행정 절차인데, 국회 계류 시(22대 임기 2028.5.) 행정 심의까지 멈추는 것이 타당한지가 쟁점입니다.", "stake": "**대응**: 예외적 수출(특허소송 대응·해외 인허가) 간소화 절차를 적극 활용해 리드타임을 단축해야 합니다."}, "area": 5, "urg": "watch", "sources": [["팜뉴스", "https://www.pharmnews.com/news/articleView.html?idxno=307961"]]}, {"id": "L1_5", "tier": 1, "no": 5, "badge": "NEW · 24h", "btype": "new", "title": "신장암 2차 치료제 '카보메틱스' 급여 확대 & 국가신약개발 58개 과제(항암 중심) 선정", "paras": ["진행성 신장암 2차 치료제 카보메틱스의 건강보험 급여 범위가 확대됐고([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81026]]), 국가신약개발사업단이 선정한 항암제 중심 58개 신규 과제가 공개되었습니다([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81013]])."], "actions": [["실무 액션", "국가신약개발 58개 과제 선정 기업 대상 국가연구개발혁신법상 표준협약·연구수당 비임금성(대법원 2023다311733)·기술료 정산 자문 기회 포착."]], "analysis": {}, "area": 1, "urg": "watch", "sources": [["히트뉴스", "https://www.hitnews.co.kr/news/articleView.html?idxno=81026"], ["히트뉴스", "https://www.hitnews.co.kr/news/articleView.html?idxno=81013"]]}, {"id": "L1_6", "tier": 2, "no": 6, "badge": "NEW · 심평원", "btype": "new", "title": "「2026년 보건의료 빅데이터 미래포럼」 개최 & \"재택의료 성과, 데이터·평가로 뒷받침\"", "summary": "가명정보 결합 및 재택의료 수가 평가 기준 자문 연계([[심평원|https://www.hira.or.kr/bbsDummy.do?WT.gnb=%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C&pgmid=HIRAA020041000100]]).", "analysis": {}, "area": 1, "urg": "watch", "sources": [["심평원", "https://www.hira.or.kr/bbsDummy.do?WT.gnb=%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C&pgmid=HIRAA020041000100"]]}, {"id": "L1_7", "tier": 2, "no": 7, "badge": "NEW · 약사회", "btype": "new", "title": "국회 토론회: 청소년 OTC 과다복용(타이레놀) & 창고형·편의점약 안전장치 촉구", "summary": "일반의약품 중점관리 법안 발의 예고에 따른 OTC 규제 모니터링([[팜뉴스|https://www.pharmnews.com/news/articleView.html?idxno=308233]], [[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549621]]).", "analysis": {}, "area": 4, "urg": "watch", "sources": [["팜뉴스", "https://www.pharmnews.com/news/articleView.html?idxno=308233"], ["약사공론", "https://www.kpanews.co.kr/news/articleView.html?idxno=549621"]]}, {"id": "L1_8", "tier": 2, "no": 8, "badge": "NEW · 약사회", "btype": "new", "title": "국회 앞 릴레이집회 432일차: \"상비약보다 공공심야약국 확대(79.6% vs 14.1%)\"", "summary": "공공심야약국 지원 확대 vs 편의점 상비약 확대 대립 구도([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549652]]).", "analysis": {}, "area": 4, "urg": "watch", "sources": [["약사공론", "https://www.kpanews.co.kr/news/articleView.html?idxno=549652"]]}, {"id": "L1_9", "tier": 2, "no": 9, "badge": "NEW · PV", "btype": "new", "title": "한국산업약사회 'PV(약물감시) 업무 역량강화교육' 오늘(11.24. 13:30) 개최", "summary": "임상·시판후 안전성 관리 및 RMP 작성 실무 점검([[팜뉴스|https://www.pharmnews.com/news/articleView.html?idxno=307392]]).", "analysis": {}, "area": 2, "urg": "watch", "sources": [["팜뉴스", "https://www.pharmnews.com/news/articleView.html?idxno=307392"]]}, {"id": "L1_10", "tier": 2, "no": 10, "badge": "NEW · 공시", "btype": "new", "title": "큐리언트 유상증자 확정 발행가 9,940원·조달액 감소(11.23.)", "summary": "발행가 하락에 따른 증권신고서·R&D 자금계획 변경 자문([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81022]]).", "analysis": {}, "area": 5, "urg": "watch", "sources": [["히트뉴스", "https://www.hitnews.co.kr/news/articleView.html?idxno=81022"]]}, {"id": "L1_11", "tier": 2, "no": 11, "badge": "NEW · 임상", "btype": "new", "title": "한국유나이티드제약, 무릎 골관절염 서방형 'USI002' 국내 3상 IND 신청", "summary": "유엔에스바이오와 공동개발(임상 의뢰자 분리) 계약·배상 책임 체크([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81022]]).", "analysis": {}, "area": 2, "urg": "watch", "sources": [["히트뉴스", "https://www.hitnews.co.kr/news/articleView.html?idxno=81022"]]}, {"id": "L1_12", "tier": 2, "no": 12, "badge": "NEW · 임상", "btype": "new", "title": "지아이이노베이션, 노화 생체지표 임상 'GIANTS-1' 국내 2a상 대상자·기간 확대", "summary": "15명→30명, 11개월→28개월 변경 승인 신청에 따른 IRB 재심의·재동의([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81022]]).", "analysis": {}, "area": 2, "urg": "watch", "sources": [["히트뉴스", "https://www.hitnews.co.kr/news/articleView.html?idxno=81022"]]}, {"id": "L1_13", "tier": 2, "no": 13, "badge": "NEW · 임상", "btype": "new", "title": "에임드바이오, 항암 후보물질 'AMB303' 미국 FDA 1상 IND 신청", "summary": "FDA 제출 자료 영속성·실사 대비([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81022]]).", "analysis": {}, "area": 2, "urg": "watch", "sources": [["히트뉴스", "https://www.hitnews.co.kr/news/articleView.html?idxno=81022"]]}, {"id": "L1_14", "tier": 2, "no": 14, "badge": "NEW · 분쟁", "btype": "new", "title": "셀리드 경영권 분쟁 소송…서울중앙지법 이사회 의사록 열람·등사 허가 신청", "summary": "상법 제391조의3 정당한 목적·영업비밀 방어 논리([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81022]]).", "analysis": {}, "area": 5, "urg": "watch", "sources": [["히트뉴스", "https://www.hitnews.co.kr/news/articleView.html?idxno=81022"]]}, {"id": "L1_15", "tier": 2, "no": 15, "badge": "NEW · 공시", "btype": "new", "title": "한스바이오메드 매출 1,362억(51.7%↑) 흑자전환 & 케이엠제약 부동산 113억 양도", "summary": "유형자산 매각 이사회·주총 결의 요건 점검([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81022]]).", "analysis": {}, "area": 5, "urg": "watch", "sources": [["히트뉴스", "https://www.hitnews.co.kr/news/articleView.html?idxno=81022"]]}, {"id": "L1_16", "tier": 2, "no": 16, "badge": "NEW · 공시", "btype": "new", "title": "셀비온 250억 CB 전환가액 하향(3만 641원) & 넥스트앤바이오 콜마홀딩스 40억 차입", "summary": "리픽싱 한도 및 계열사 자금거래 부당지원 리스크 점검([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81022]]).", "analysis": {}, "area": 5, "urg": "watch", "sources": [["히트뉴스", "https://www.hitnews.co.kr/news/articleView.html?idxno=81022"]]}, {"id": "L1_17", "tier": 2, "no": 17, "badge": "NEW · IR", "btype": "new", "title": "리가켐바이오, 오늘(11.24.)~12.2. 서울·홍콩 글로벌 기관투자자 IR 개시", "summary": "기술이전 협상 중 공정공시 위반 방지 및 NDA 준수([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81022]]).", "analysis": {}, "area": 5, "urg": "watch", "sources": [["히트뉴스", "https://www.hitnews.co.kr/news/articleView.html?idxno=81022"]]}, {"id": "L1_18", "tier": 2, "no": 18, "badge": "NEW · 제네릭", "btype": "new", "title": "유유제약 라미실 철수 공백 '유미실정' 출시 & 질경이 화장품 바이오소재 참전", "summary": "오리지널 철수 시장 제네릭 허가 전략 및 화장품법 원료 표시광고 규제([[히트뉴스 유미실|https://www.hitnews.co.kr/news/articleView.html?idxno=81031]], [[히트뉴스 질경이|https://www.hitnews.co.kr/news/articleView.html?idxno=81030]]).", "analysis": {}, "area": 2, "urg": "watch", "sources": [["히트뉴스 유미실", "https://www.hitnews.co.kr/news/articleView.html?idxno=81031"], ["히트뉴스 질경이", "https://www.hitnews.co.kr/news/articleView.html?idxno=81030"]]}, {"id": "L1_19", "tier": 2, "no": 19, "badge": "NEW · 법조", "btype": "new", "title": "태평양 민혜영 전 공정위 기업집단정책과장 영입 & 전임 변협회장 협의회 성명", "summary": "제약·바이오 계열사 공정위 일감몰아주기·부당지원 조사 대응 트렌드([[법률신문 태평양|https://www.lawtimes.co.kr/news/articleView.html?idxno=229893]], [[법률신문 성명|https://www.lawtimes.co.kr/news/articleView.html?idxno=229887]]).", "analysis": {}, "area": 3, "urg": "watch", "sources": [["법률신문 태평양", "https://www.lawtimes.co.kr/news/articleView.html?idxno=229893"], ["법률신문 성명", "https://www.lawtimes.co.kr/news/articleView.html?idxno=229887"]]}, {"id": "L1_20", "tier": 2, "no": 20, "badge": "UPDATE · 포럼/마감", "btype": "update", "title": "오늘(11.24.) 복지부 수혈의학 포럼 개최 & 11.26.(D-2) 식약처 수수료 행정예고 마감", "summary": "시행 전 기존 수수료 적용 접수 건 최종 확인([[정책브리핑|https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790320&pWise=sub&pWiseSub=C5]], [[메디포뉴스|https://www.medifonews.com/news/article.html?no=218539]]).", "analysis": {}, "area": 2, "urg": "now", "sources": [["정책브리핑", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790320&pWise=sub&pWiseSub=C5"], ["메디포뉴스", "https://www.medifonews.com/news/article.html?no=218539"]]}], "must": [["내일(11.25., D-1) 기등재 약가 재평가 사전열람", "차수조정·제외 신청 건은 빠지며, 1~4년 차 인하액·가산 결과 확인 후 실체적 이견은 후속 이의신청으로 다퉈야 함."], ["오늘(11.24.) 복지위 법안소위 개회", "복지부 한의사 X-ray '신중검토' 유지 속 의·한·약 직역 충돌 결과 즉시 모니터링 필요."], ["식약처 CGT 품질보완 5,000건 분석 공개", "바이러스 시험 채취 시점 오류·IMPD 불일치가 주원인이므로 식약처 신규 체크리스트 기반 IND 사전 검수 제안."], ["톡신 국가핵심기술 해제 심의 3년 8개월 지연 공방", "평균 58일·최장 183일 수출 승인 부담 속 산업부 간소화 지침(약 30일 단축) 적극 활용."], ["11.26.(D-2) 수수료 행정예고 마감 & 제약공시 집중", "수수료 인상 마감(D-2)과 셀리드 경영권 분쟁·큐리언트 유증·카보메틱스 급여 확대 동시 점검."]], "quant": [], "legacy": true}}}, {"index": {"id": "2026-11-23-am", "date": "2026-11-23", "edition": "am", "label": "일일판", "createdAt": "2026-11-23T13:12:00+09:00", "headline": "오늘(11.23.) 검체검사 위·수탁 계약신고 개시와 식약처 바이오의약품 인허가 워크숍이 진행되며, 내일(11.24.) 국회 복지위 법안소위(한의사 X-ray·교차고용·상비약·약물운전·청소년 OTC)와 11.26. 식약처 허가수수료 행정예고 마감이 임박했습니다.", "count": 20, "areaCounts": {"1": [1, 2], "2": [2, 3], "3": [1, 2], "4": [1, 1], "5": [1, 6]}}, "briefing": {"id": "2026-11-23-am", "date": "2026-11-23", "edition": "am", "label": "일일판", "createdAt": "2026-11-23T13:12:00+09:00", "data": {"date": "2026-11-23(월)", "edition": "일일판 · 아카이브 이관", "headline": "오늘(11.23.) 검체검사 위·수탁 계약신고 개시와 식약처 바이오의약품 인허가 워크숍이 진행되며, 내일(11.24.) 국회 복지위 법안소위(한의사 X-ray·교차고용·상비약·약물운전·청소년 OTC)와 11.26. 식약처 허가수수료 행정예고 마감이 임박했습니다.", "kpi": {"count": 20, "count_sub": "Tier 1 5건 · Tier 2 15건 (NEW 11 · UPDATE 9)", "today": "—", "today_sub": "아카이브 이관판(별도 집계 없음)", "dday": "D-1", "dday_sub": "11.24.(화) 국회 복지위 법안소위(한의사 X-ray, 교차고용, 상비약, 약물운전, "}, "schedule": [["11.24.(화)", "D-1", "국회 복지위 법안소위(한의사 X-ray, 교차고용, 상비약, 약물운전, 청소년 OTC), 복지부 수혈의학 포럼"], ["11.25~26", "D-2", "기등재 약제 상한금액 재평가 결과 제약사별 사전열람"], ["11.26.(목)", "D-3", "식약처 의약품·생물의약품 허가·심사 수수료 규정 행정예고 의견마감"], ["11.30.(월)", "D-7", "한국유니온제약 회생 감자 신주 상장 · 신테카바이오 카이메라 계약 해지"], ["12.1.(화)", "D-8", "국산 CAR-T 치료제 '림카토주' 건강보험 급여 적용(2억 8,001만 6,050원)"], ["12.6.(일)", "D-13", "복지부 「검체검사 위탁에 관한 기준」 개정안(공고 제2026-870호) 의견마감"], ["12.16.(수)", "D-23", "첨단바이오 관련 규칙 입법예고 의견마감"], ["12.23.(수)", "D-30", "약국 명칭·표시광고 제한 개정 약사법 시행"], ["12.24.(목)", "D-31", "비대면진료 본사업 및 관리 고시 시행"]], "items": [{"id": "L0_1", "tier": 1, "no": 1, "badge": "NEW · 24h", "btype": "new", "title": "검체검사 위·수탁 계약신고 오늘(11.23.) 본격 개시 (복지부 공고 제2026-870호)", "paras": ["보건복지부가 지난 11월 16일 「검체검사 위탁에 관한 기준」 개정안(공고 제2026-870호, 의견마감 12.6.)을 행정예고한 데 이어, 오늘(11.23.)부터 일선 의료기관과 수탁검사기관 간의 검체검사 위·수탁 계약신고가 본격 가동되었습니다([[의학신문|https://www.bosa.co.kr/news/articleView.html?idxno=3017018]]).", "수탁기관이 병·의원에 과도한 검사료 할인이나 무상 장비·인력을 제공하는 변칙 정산 관행을 계약 신고 단계에서부터 투명하게 통제하려는 조치로, 대형 수탁검사센터와 병·의원 모두 기존 계약서의 정산 조항을 긴급 재검토해야 합니다."], "actions": [["실무 액션", "대형 수탁검사기관·병원 고객사에 11.23. 신고 개시 및 12.6. 의견마감 알림 레터 발송 / 기존 계약서 내 과도한 할인율·무상지원 조항의 요양급여 환수 리스크 즉시 점검."]], "analysis": {"bg": "**정책 배경**: 검체검사 위·수탁 시장의 할인 경쟁이 건보 재정 누수 및 변칙 리베이트 통로로 지목되면서 복지부가 11.16. 고시 개정안 행정예고 후 11.23. 계약신고제를 가동했습니다. 같은 주간 복지부의 CSO 실태조사·재위탁 규제 강화([[의학신문|https://www.bosa.co.kr/news/articleView.html?idxno=3016980]])와 궤를 같이합니다.", "issue": "**법적 쟁점**: 국민건강보험법상 요양급여비용 청구 주체·정산 기준 위반(부당청구 환수·업무정지), 의료법상 경제적 이익 제공 금지, 공정거래법상 부당고객유인행위가 중첩 쟁점입니다.", "stake": "**이해관계자 입장**: 개원가는 위탁관리료 축소 및 행정 부담 증가에 반발하며, 대형 수탁기관들은 출혈 경쟁 억제를 환영하면서도 단기 거래 이탈을 우려합니다.", "next": "**향후 일정·대응**: 12.6. 의견마감 전 단서 조항 건의 및 당장 11.23. 신고 계약서에서 표준계약서 일치 여부, 무상 장비·전산 지원 분리 여부, 할인 정산 근거를 검수해야 합니다."}, "area": 3, "urg": "now", "sources": [["의학신문", "https://www.bosa.co.kr/news/articleView.html?idxno=3017018"], ["의학신문", "https://www.bosa.co.kr/news/articleView.html?idxno=3016980"]]}, {"id": "L0_2", "tier": 1, "no": 2, "badge": "NEW · 24h", "btype": "new", "title": "내일(11.24.) 국회 복지위 법안소위: 한의사 X-ray·교차고용·편의점약·약물운전·청소년 OTC", "paras": ["내일(11.24.) 열리는 국회 보건복지위원회 법안심사소위원회에 한의사의 X-ray 사용 허용, 약국·의료기관 교차고용, 편의점 안전상비의약품 조정, 약물운전 처벌 강화, 청소년 OTC 규제 등 5대 핵심 법안이 일괄 상정됩니다([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549524]]).", "한의사 X-ray 허용은 의료계와 한의계가 직역 면허 범위를 두고 정면 충돌하는 사안이며, 교차고용·상비약·청소년 OTC는 약국 개설·관리 및 약사 대면 판매 원칙과 직결됩니다."], "actions": [["실무 액션", "의료법상 직역 면허 범위 및 약사법상 약국 관리·OTC 규제 최신 입법 사례로 강의 교안 반영 / 내일(11.24.) 소위 심사 결과 실시간 모니터링."]], "analysis": {"bg": "**정책 배경**: 대법원 전원합의체(초음파 진단기기) 이후 한의사 현대 의료기기 사용 범위가 입법 쟁점으로 확장되었고([[팜뉴스|https://www.pharmnews.com/news/articleView.html?idxno=308189]]), 약사법 영역의 4대 쟁점이 동시에 소위에 올랐습니다.", "issue": "**법적 쟁점**: 의료법 제27조(무면허 의료행위 금지) 및 진단용 방사선 발생장치 안전관리규칙상 책임자 자격 확대 여부, 약사법 제21조(약국 관리)·제44조의2(안전상비의약품) 및 도로교통법 약물운전 복약지도 연계가 핵심입니다.", "stake": "**이해관계자 입장**: 의협은 방사선 안전성과 이원적 면허체계 훼손을 이유로 반대, 한의협은 1차 의료 진단권 강화를 주장하며, 약사회는 교차고용 금지 및 편의점약 확대 저지에 주력합니다.", "next": "**향후 일정·대응**: 내일(11.24.) 계속심사 vs 수정의결 여부가 갈리며, 약물운전·청소년 OTC 통과 시 복약지도 표준 문구 및 제약사 첨부문서 경고 기재 자문으로 즉시 이어집니다."}, "area": 4, "urg": "now", "sources": [["약사공론", "https://www.kpanews.co.kr/news/articleView.html?idxno=549524"], ["팜뉴스", "https://www.pharmnews.com/news/articleView.html?idxno=308189"]]}, {"id": "L0_3", "tier": 1, "no": 3, "badge": "NEW · 24h", "btype": "new", "title": "자큐보정 약가유연계약 적용(4,000원 vs 911원) & 환급 부대비용 20% 한계", "paras": ["국산 P-CAB 신약 자큐보정이 약가유연계약제(이중약가제)에 합류하면서, 대외 표시 상한금액(4,000원)을 유지한 채 실제 공단 환급 적용 기준(911원)을 별도로 두는 이원화 구조가 확인되었습니다([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=80993]]).", "그러나 6월 도입 후 11월 19일 기준 누적 52품목까지 확산된 가운데([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549223]]), 제약사가 공단에 차액을 돌려줄 때 부가세·지연이자 등 환급액의 약 20%를 부대비용으로 추가 부담하는 구조적 한계가 불거졌습니다([[팜뉴스|https://www.pharmnews.com/news/articleView.html?idxno=307967]])."], "actions": [["실무 액션", "신약 이중약가 협상 자문 시 ERP 방어 이익 vs 20% 환급 부대비용 손익분기점 및 부가세 정산 조항 검토."]], "analysis": {"bg": "**정책 배경**: 8월 24품목 → 10.1. 39품목 → 11.19. 52품목으로 월평균 10품목씩 급증하며 글로벌 수출 참조약가(ERP) 방어 수단으로 자리 잡았습니다.", "issue": "**법적 쟁점**: 표시 상한금액(4,000원) 기준 매출·부가세 선부과 후 공단 차액 환급 구조에서 부가가치세법상 에누리·매출할인 인정 여부 및 정산 지연이자 귀속이 조세·회계 쟁점입니다.", "stake": "**이해관계자 입장**: 제약업계는 표시가·실제가 괴리가 클수록 20% 부대비용으로 실익이 반감된다며 세법·정산 방식 개선을 요구하고, 공단은 재정 중립성과 비밀유지를 우선시합니다.", "next": "**향후 일정·대응**: 수출국 ERP 방어 가치와 국내 20% 부대비용 비교 모델링, 환급 정산 주기·지연이자 면제 사유 점검, 부가세 경정청구 검토를 패키지로 제안해야 합니다."}, "area": 1, "urg": "watch", "sources": [["히트뉴스", "https://www.hitnews.co.kr/news/articleView.html?idxno=80993"], ["약사공론", "https://www.kpanews.co.kr/news/articleView.html?idxno=549223"], ["팜뉴스", "https://www.pharmnews.com/news/articleView.html?idxno=307967"]]}, {"id": "L0_4", "tier": 1, "no": 4, "badge": "NEW · 24h", "btype": "new", "title": "\"제넨셀 방지법\"(임상 거짓자료 신고포상제) 발의 & 공소청 연계 특사경 교육", "paras": ["이달희 의원이 임상시험 거짓·부정 자료 작성·제출 행위에 신고포상금을 지급하는 약사법 개정안(일명 \"제넨셀 방지법\")을 발의했습니다([[데일리메디|https://dailymedi.com/news/news_view.php?wr_id=942850]]).", "동시에 식약처는 수사구조 개편에 맞춰 공소청과 연계한 특별사법경찰(특사경) 직무·수사 교육을 가동해([[푸드투데이|https://www.foodtoday.or.kr/news/article.html?no=209952]]), 내부 제보 유인 확대와 수사 역량 고도화가 동시에 진행되고 있습니다."], "actions": [["실무 액션", "제약·바이오·CRO 고객사 대상 GCP 데이터 무결성 내부 감사 및 특사경 압수수색 초기 대응 매뉴얼 점검 제안."]], "analysis": {"bg": "**정책 배경**: 지난 10월 식약처 국감에서 임상문서 2,672건 유출·접근 차단 논란이 불거진 뒤([[서울일보|https://www.seoulilbo.co.kr/news/articleView.html?idxno=22047]]) 내부자 제보 활성화 법안과 특사경 수사 교육이 맞물렸습니다.", "issue": "**법적 쟁점**: 약사법 제34조·제76조·제93조 이하 벌칙과 공익신고자 보호법상 비밀보장·책임감면이 결합되어 허가취소와 형사처벌이 동시 진행됩니다.", "stake": "**이해관계자 입장**: 국회·식약처는 임상 신뢰성 회복을 강조하나, 업계는 퇴사자 등의 악의적·과장 제보로 인한 압수수색 및 주가 급락 리스크를 우려합니다.", "next": "**향후 일정·대응**: EDC 감사추적(Audit Trail) 정기 점검, CRO 위탁계약서상 데이터 조작 손해배상 강화, 압수수색 시 변호인 입회·포렌식 선별참여 프로토콜 구축이 필요합니다."}, "area": 2, "urg": "watch", "sources": [["데일리메디", "https://dailymedi.com/news/news_view.php?wr_id=942850"], ["푸드투데이", "https://www.foodtoday.or.kr/news/article.html?no=209952"], ["서울일보", "https://www.seoulilbo.co.kr/news/articleView.html?idxno=22047"]]}, {"id": "L0_5", "tier": 1, "no": 5, "badge": "UPDATE", "btype": "update", "title": "대법원 전원합의체, 소송비용액 확정결정 지연손해금 판례 변경 (2024다323528)", "paras": ["대법원은 11월 19일 2024다323528 전원합의체 판결을 통해 채권자가 소송비용액·집행비용액 확정결정에 따른 비용액의 지연손해금을 별도 소구할 이익이 있으며, 지체책임은 확정결정이 확정된 다음 날부터 발생한다고 판시해 기존 판례를 변경했습니다([[대법원 보도자료|https://www.scourt.go.kr/portal/news/NewsViewAction.work?pageIndex=1&searchWord=&searchOption=&seqnum=3081&gubun=6]]).", "향후 신청인이 비용액과 지연손해금 확정을 함께 구하면 법원이 확정결정 주문에서 지연손해금의 범위까지 함께 확정해야 합니다."], "actions": [["실무 액션", "진행·확정 예정인 모든 소송의 소송비용액 확정신청서에 지연손해금 병합 청구 문구 즉시 반영."]], "analysis": {"bg": "**판결 배경**: 기존 실무에서 소송비용액 확정결정 후 채무자가 지급을 미뤄도 지연손해금 청구와 기산점이 불명확했던 문제를 전원합의체로 시정했습니다.", "issue": "**법적 쟁점**: 민사소송법 제110조 및 민법상 이행지체 기산점과 관련해 별소 이익 긍정, 확정결정 확정 익일부터 지체책임 발생, 확정결정 주문에 지연손해금 범위 동시 확정을 인정했습니다.", "stake": "**실무 영향**: 고액 변호사 보수·감정료가 발생하는 제약 특허·행정·의료소송에서 패소 측의 상환 지연 유인이 크게 감소합니다.", "next": "**향후 대응**: 신규 신청 시 지연손해금 병합 청구를 표준화하고, 미회수 기존 확정결정 사건은 별도 지연손해금 청구 실익을 검토해야 합니다."}, "area": 5, "urg": "now", "sources": [["대법원 보도자료", "https://www.scourt.go.kr/portal/news/NewsViewAction.work?pageIndex=1&searchWord=&searchOption=&seqnum=3081&gubun=6"]]}, {"id": "L0_6", "tier": 2, "no": 6, "badge": "NEW · 정부/식약처", "btype": "new", "title": "식약처 바이오의약품 인허가 지원 워크숍 개최(11.23.)", "summary": "식약처가 오늘 CMC·안전성 평가 기준과 사전상담 활용법을 안내했습니다([[정책브리핑|https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790265&pWise=main&pWiseMain=L5]]). 11.26. 수수료 대폭 인상안 마감([[메디포뉴스|https://www.medifonews.com/news/article.html?no=218539]])을 앞두고 초기 IND/NDA 단계 사전상담 회의록 확보가 보완·반려 리스크를 줄이는 핵심입니다.", "analysis": {}, "area": 2, "urg": "watch", "sources": [["정책브리핑", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790265&pWise=main&pWiseMain=L5"], ["메디포뉴스", "https://www.medifonews.com/news/article.html?no=218539"]]}, {"id": "L0_7", "tier": 2, "no": 7, "badge": "NEW · 정부/복지부", "btype": "new", "title": "복지부 세포기반 인공혈액·드론 수송 수혈의학 포럼 예고(11.23.)", "summary": "내일(11.24.) 포럼에서 대체 혈액 개발과 드론 혈액 수송을 논의합니다([[정책브리핑|https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790320&pWise=sub&pWiseSub=C5]]). 혈액관리법·첨단바이오법·항공안전법·KGSP 콜드체인 책임이 교차해 규제 샌드박스 연구·강의 사례로 적합합니다.", "analysis": {}, "area": 2, "urg": "watch", "sources": [["정책브리핑", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790320&pWise=sub&pWiseSub=C5"]]}, {"id": "L0_8", "tier": 2, "no": 8, "badge": "NEW · 공시/기술이전", "btype": "new", "title": "강스템바이오텍, 유영제약 OSCA 2차 경상기술료 30억 수령(11.22.)", "summary": "총 140억 원 계약 중 2차 30억 원 지급 통지(10억 원씩 분할 발행)를 받았습니다([[메디파나|https://www.medipana.com/news/articleView.html?idxno=422347]]). 서울대 산학협력단 원천특허 수익 배분이 연동되어 Sublicense 수익 정의와 확정 기한(Long-stop date) 설계의 모범 사례입니다.", "analysis": {}, "area": 5, "urg": "watch", "sources": [["메디파나", "https://www.medipana.com/news/articleView.html?idxno=422347"]]}, {"id": "L0_9", "tier": 2, "no": 9, "badge": "NEW · 공시/계약해지", "btype": "new", "title": "신테카바이오, 미국 카이메라와 계약 2건 해지(11.30. 완료)", "summary": "상대방 프로젝트 중단으로 SOW 2.77억 원(매출 대비 224.49%) 및 유효물질 발굴 2.56억 원 계약이 해지되었습니다([[메디파나|https://www.medipana.com/news/articleView.html?idxno=422347]]). 글로벌 CRO 계약 임의해지(T4C) 시 기투입 실비 정산과 거래소 의무공시 기한 점검이 필수입니다.", "analysis": {}, "area": 5, "urg": "watch", "sources": [["메디파나", "https://www.medipana.com/news/articleView.html?idxno=422347"]]}, {"id": "L0_10", "tier": 2, "no": 10, "badge": "NEW · 공시/회생", "btype": "new", "title": "한국유니온제약 회생 출자전환 감자 완료 & 에이비온 개선기간 6개월(11.22.)", "summary": "유니온제약은 출자전환 신주 3:1 병합(24.3만 주 소각, 11.30. 상장)을 마쳤고, 에이비온은 2027.5.18.까지 개선기간을 부여받았습니다([[메디파나|https://www.medipana.com/news/articleView.html?idxno=422347]]). 채무자회생법상 차등 감자 및 코스닥 상장유지 요건 입증 자문 선례입니다.", "analysis": {}, "area": 5, "urg": "watch", "sources": [["메디파나", "https://www.medipana.com/news/articleView.html?idxno=422347"]]}, {"id": "L0_11", "tier": 2, "no": 11, "badge": "NEW · 공시/IR", "btype": "new", "title": "유한양행·압타바이오 오늘(11.23.) 기관 IR & 클래시스 글로벌 IR", "summary": "집중 IR 시즌에 맞춰 자본시장법 제174조(미공개중요정보) 및 공정공시 규정 위반을 막기 위한 Q&A 사전 법률 검수가 필요합니다([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=80980]]).", "analysis": {}, "area": 5, "urg": "watch", "sources": [["히트뉴스", "https://www.hitnews.co.kr/news/articleView.html?idxno=80980"]]}, {"id": "L0_12", "tier": 2, "no": 12, "badge": "NEW · 컴플라이언스", "btype": "new", "title": "휴젤 '2026 H.E.L.F. in Seoul' 개최 & 미국 유통사→CSO 전환", "summary": "글로벌 의료진 300명 초청 학술대회(11.21.~23.)와 미국 CSO 전환(2027년 완전 직판 로드맵)을 공개했습니다([[의학신문|https://www.bosa.co.kr/news/articleView.html?idxno=3016784]]). 공정경쟁규약 한도 및 미국 AKS·FCPA 점검이 필수입니다.", "analysis": {}, "area": 3, "urg": "watch", "sources": [["의학신문", "https://www.bosa.co.kr/news/articleView.html?idxno=3016784"]]}, {"id": "L0_13", "tier": 2, "no": 13, "badge": "UPDATE · 급여", "btype": "update", "title": "CAR-T 치료제 림카토주 12.1. 급여 적용(2억 8,001만 6,050원)", "summary": "국산 CAR-T 첫 급여 진입으로, 성과기반 위험분담(RSA) 환급 지표·총액제한 및 투약 거점병원 위수탁 계약 정비가 필요합니다([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549509]]).", "analysis": {}, "area": 1, "urg": "now", "sources": [["약사공론", "https://www.kpanews.co.kr/news/articleView.html?idxno=549509"]]}, {"id": "L0_14", "tier": 2, "no": 14, "badge": "UPDATE · 안전", "btype": "update", "title": "고가약·첨단바이오의약품 11종 장기추적조사 의무화", "summary": "첨단재생바이오법 제30조에 따라 투여 후 수년간 중대 이상사례 보고가 의무화되며, 개인정보보호법상 민감정보 장기 보유 동의서와 병원 모니터링 위탁계약이 필수입니다([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549510]]).", "analysis": {}, "area": 2, "urg": "now", "sources": [["약사공론", "https://www.kpanews.co.kr/news/articleView.html?idxno=549510"]]}, {"id": "L0_15", "tier": 2, "no": 15, "badge": "UPDATE · 인허가", "btype": "update", "title": "식약처 허가·심사 수수료 최대 7.12배 인상안(11.26. 마감)", "summary": "안유심사 713.4만(7.12x)·자료제출약 1,604.1만(6.15x)·변경허가 776만(2.97x)·신규생물 2,071만(2.58x) 인상안 의견제출이 11.26. 마감됩니다([[메디포뉴스|https://www.medifonews.com/news/article.html?no=218539]], [[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=80194]]). 개정 전 조기 접수 전략이 중요합니다.", "analysis": {}, "area": 2, "urg": "now", "sources": [["메디포뉴스", "https://www.medifonews.com/news/article.html?no=218539"], ["히트뉴스", "https://www.hitnews.co.kr/news/articleView.html?idxno=80194"]]}, {"id": "L0_16", "tier": 2, "no": 16, "badge": "UPDATE · 급여", "btype": "update", "title": "급여 등재 막힌 마운자로…심평원 적응증 재검토·비급여 관리", "summary": "심평원이 추가 적응증(심혈관·수면무호흡증) 재검토와 함께 의료법 제45조의2 기반 비급여 가격 공개 및 오남용 합동 단속을 예고했습니다([[뉴스핌|https://www.newspim.com/news/view/20261119001246]]).", "analysis": {}, "area": 1, "urg": "watch", "sources": [["뉴스핌", "https://www.newspim.com/news/view/20261119001246"]]}, {"id": "L0_17", "tier": 2, "no": 17, "badge": "UPDATE · 컴플라이언스", "btype": "update", "title": "복지부 CSO 실태조사·재위탁 강화 & 간납업체 지배관계 제한(2027.12.31. 시행)", "summary": "CSO 60% 고율 수수료·재위탁 사전승인 및 개정 의료기기법상 특수관계 간납업체 지분·할인 거래 사전 감사가 필요합니다([[의학신문|https://www.bosa.co.kr/news/articleView.html?idxno=3016980]], [[메디파나|https://www.medipana.com/news/articleView.html?idxno=422300]]).", "analysis": {}, "area": 3, "urg": "watch", "sources": [["의학신문", "https://www.bosa.co.kr/news/articleView.html?idxno=3016980"], ["메디파나", "https://www.medipana.com/news/articleView.html?idxno=422300"]]}, {"id": "L0_18", "tier": 2, "no": 18, "badge": "UPDATE · 입법", "btype": "update", "title": "방문돌봄 시 약사 의약품 직접 전달 허용 약사법 개정 추진", "summary": "약사법 제50조 제1항 예외 신설안으로, 12.24. 비대면진료 본사업 시행([[보건복지부|https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1492252]])과 대비되는 방문약료 법적 프레임으로 강의 반영 가치가 큽니다([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549442]]).", "analysis": {}, "area": 4, "urg": "watch", "sources": [["보건복지부", "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1492252"], ["약사공론", "https://www.kpanews.co.kr/news/articleView.html?idxno=549442"]]}, {"id": "L0_19", "tier": 2, "no": 19, "badge": "UPDATE · 특허", "btype": "update", "title": "특허법원 듀카브(30/5mg) 후발사 승소 & 보신티 첫 심결 각하", "summary": "듀카브 환송심 후발사 승소(무효 취지)([[팜뉴스|https://www.pharmnews.com/news/articleView.html?idxno=308185]]) vs 보신티 심결 각하·가처분 병행([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549043]]) 사례를 통해 확인대상발명 특정 및 가처분 방어 전략을 병행해야 합니다.", "analysis": {}, "area": 5, "urg": "watch", "sources": [["팜뉴스", "https://www.pharmnews.com/news/articleView.html?idxno=308185"], ["약사공론", "https://www.kpanews.co.kr/news/articleView.html?idxno=549043"]]}, {"id": "L0_20", "tier": 2, "no": 20, "badge": "UPDATE · 소송", "btype": "update", "title": "의료소송 7년 중 5년이 '감정 지연'…절차적 병목 심각", "summary": "평균 7년 중 5년이 진료기록·신체감정 회신 대기로 소요되므로 초기 증거보전·복수 감정기관 동시 촉탁·전문심리위원 신청이 필수입니다([[법률신문|https://www.lawtimes.co.kr/news/articleView.html?idxno=229740]]).", "analysis": {}, "area": 5, "urg": "watch", "sources": [["법률신문", "https://www.lawtimes.co.kr/news/articleView.html?idxno=229740"]]}], "must": [["11.23. 검체검사 위·수탁 계약신고 개시(공고 2026-870호, ~12.6.)", "병원·수탁기관 할인·정산 비율의 리베이트 소지 즉시 점검."], ["11.24.(D-1) 국회 복지위 법안소위", "한의사 X-ray, 교차고용, 상비약, 약물운전, 청소년 OTC 5대 직능·유통 법안 통과 여부 주시."], ["11.26.(D-3) 식약처 수수료 행정예고 마감", "안유심사 7.12배·자료제출약 6.15배 인상 전 협회 의견 제출 및 기존 수수료 접수 전략 점검."], ["약가유연계약 52품목 & 부대비용 20% 딜레마", "자큐보 등 이중약가 확산 속 부가세·지연이자 부담을 계약·세무 모델에 반영."], ["제넨셀 방지법·공소청 연계 특사경·대법원 전합(2024다323528)", "임상 데이터 무결성 감사, 압수수색 매뉴얼 정비, 소송비용액 지연손해금 병합 청구 즉시 적용."]], "quant": [], "legacy": true}}}]}</script>
+<script>
+(function(){
+  /* 설정: updateWebhook에 n8n 웹훅 등 주소를 넣으면 '지금 업데이트' 버튼이 그 주소로 POST 요청을 보냅니다. 비워 두면 버튼이 숨겨집니다. */
+  var CONFIG = { updateWebhook: '', archiveDocUrl: '' };
+  var AREAS = {1:'약가·급여·재평가',2:'인허가·임상·첨단바이오',3:'CSO·리베이트·공정거래',4:'비대면·유통·면허·직능입법',5:'특허·공시·M&A·소송'};
+  var ANA = [['bg','① 정책·시장 배경 및 연계 동향'],['issue','② 핵심 법적·규제 쟁점·조문·판례'],['stake','③ 이해관계자 입장 및 리스크'],['next','④ 향후 일정 및 실무 대응 체크포인트']];
+  var WD = ['일','월','화','수','목','금','토'];
+  var S = { db:null, index:[], selId:null, pinned:false, data:null, unsubDoc:null, filter:{area:0,now:false,isnew:false}, uMode:'today', qIdx:0, month:null, gotIndex:false };
+  function $(id){return document.getElementById(id);}
+  function el(tag, cls, txt){var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=String(txt); return e;}
+  function safeUrl(u){return typeof u==='string' && /^https:\/\//.test(u) ? u : (typeof u==='string' && /^http:\/\//.test(u) ? u : null);}
+  function rich(target, s){
+    s = s==null ? '' : String(s);
+    var re=/\*\*(.+?)\*\*|\[\[(.+?)\|(.+?)\]\]/g, last=0, m;
+    while((m=re.exec(s))){
+      if(m.index>last) target.appendChild(document.createTextNode(s.slice(last,m.index)));
+      if(m[1]!=null){ var st=document.createElement('strong'); rich(st,m[1]); target.appendChild(st); }
+      else { var u=safeUrl(m[3]); if(u){ var a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener'; a.textContent=m[2]; target.appendChild(a);} else target.appendChild(document.createTextNode(m[2])); }
+      last=re.lastIndex;
+    }
+    if(last<s.length) target.appendChild(document.createTextNode(s.slice(last)));
+    return target;
+  }
+  function plain(s){return String(s||'').replace(/\*\*(.+?)\*\*/g,'$1').replace(/\[\[(.+?)\|(.+?)\]\]/g,'$1');}
+  function clear(n){while(n.firstChild) n.removeChild(n.firstChild); return n;}
+  function kstNow(){ try{ var f=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()); var o={}; f.forEach(function(p){o[p.type]=p.value;}); return {date:o.year+'-'+o.month+'-'+o.day, time:o.hour+':'+o.minute}; }catch(e){ var d=new Date(); return {date:d.toISOString().slice(0,10), time:d.toTimeString().slice(0,5)}; } }
+  function fmtDate(iso){ var p=iso.split('-'); var d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2])); return (+p[1])+'.'+(+p[2])+'.('+WD[d.getUTCDay()]+')'; }
+  function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  function load(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
+
+  /* ---------- toast / copy ---------- */
+  var toastT; function toast(msg){var t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('show');},2800);}
+  function copy(text){
+    var b=$('copybox'); b.textContent=text; b.hidden=false;
+    try{var r=document.createRange(); r.selectNodeContents(b); var sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(r);}catch(e){}
+    try{ navigator.clipboard.writeText(text).then(function(){toast('요청 문구를 복사했습니다. 채팅에 붙여넣어 주세요.');},function(){toast('아래 상자의 문구를 선택해 복사해 주세요.');}); }catch(e){ toast('아래 상자의 문구를 선택해 복사해 주세요.'); }
+  }
+
+  /* ---------- bar chart (HTML) ---------- */
+  function bars(box, rows, max){
+    clear(box);
+    if(!rows || !rows.length){ box.appendChild(el('span','skel','표시할 수치가 없습니다.')); return; }
+    rows.forEach(function(r){
+      var row=el('div','hb-row');
+      row.appendChild(el('div','hb-label',r.label));
+      var tr=el('div','hb-track');
+      if(r.from!=null){
+        var m=r.max||max; var f=el('i','hb-from'); f.style.width=(r.from/m*100)+'%'; f.title=r.label+' 종전 '+r.from.toLocaleString(); tr.appendChild(f);
+        var t=el('i','hb-to t-'+(r.tone||'accent')); t.style.width=(r.to/m*100)+'%'; t.title=r.label+' 변경 '+r.to.toLocaleString(); tr.appendChild(t);
+      } else {
+        (r.segs||[]).forEach(function(sg){ if(!sg.v) return; var i=el('i','hb-seg t-'+(sg.tone||'accent')); i.style.width=Math.max(0.8, sg.v/max*100)+'%'; if(sg.tip) i.title=sg.tip; tr.appendChild(i); });
+      }
+      row.appendChild(tr);
+      row.appendChild(el('div','hb-val',r.text||''));
+      box.appendChild(row);
+    });
+  }
+
+  /* ---------- in-card visualizations ---------- */
+  function vizNode(v){
+    var w=el('div','vz'); if(v.title) w.appendChild(el('h5',null,v.title));
+    if(v.type==='pipeline'){
+      var ol=el('ol','pipe'); (v.steps||[]).forEach(function(s,i){ var li=el('li', i<v.current?'done':(i===v.current?'cur':'todo')); li.appendChild(el('span',null,s)); ol.appendChild(li); }); w.appendChild(ol);
+    } else if(v.type==='bars'){
+      var box=el('div','hb'); var rows=v.rows||[]; var max=v.max||0;
+      rows.forEach(function(r){ max=Math.max(max, r.from!=null?r.from:(r.v||0)); });
+      var mapped=rows.map(function(r){
+        if(r.from!=null){ var pct=(r.from-r.to)/r.from*100; return {label:r.label, from:r.from, to:r.to, max:max, tone:r.tone||'accent', text:r.from.toLocaleString()+'→'+r.to.toLocaleString()+(v.unit||'')+' ('+(pct>=0?'−':'+')+Math.abs(pct).toFixed(1)+'%)'}; }
+        return {label:r.label, text:r.text||(r.v+(v.unit||'')), segs:[{v:r.v, tone:r.tone||'accent', tip:r.label+' '+(r.text||r.v)}]};
+      });
+      bars(box, mapped, max); w.appendChild(box);
+    } else if(v.type==='timeline'){
+      var ul=el('ul','tl'); (v.events||[]).forEach(function(e){ var li=el('li', e.state||'next'); li.appendChild(el('span','dt',e.date)); li.appendChild(el('span','dot')); li.appendChild(el('span','lb',e.label)); ul.appendChild(li); }); w.appendChild(ul);
+    } else if(v.type==='stats'){
+      var g=el('div','tiles'); (v.tiles||[]).forEach(function(t){ var d=el('div','tile'); d.appendChild(el('b',null,t.v)); d.appendChild(el('span',null,t.label)); g.appendChild(d); }); w.appendChild(g);
+    } else if(v.type==='split'){
+      var tot=(v.parts||[]).reduce(function(a,p){return a+(+p.v||0);},0)||1;
+      var bar=el('div','split-bar'); var lg=el('ul','split-legend');
+      (v.parts||[]).forEach(function(p){ var i=el('i','t-'+(p.tone||'accent')); i.style.width=(p.v/tot*100)+'%'; i.title=p.label+' '+p.v+(v.unit||''); bar.appendChild(i); var li=el('li'); li.appendChild(el('i','t-'+(p.tone||'accent'))); li.appendChild(document.createTextNode(p.label+' ')); li.appendChild(el('b',null,p.v+(v.unit?(' '+v.unit):'')+' ('+Math.round(p.v/tot*100)+'%)')); lg.appendChild(li); });
+      w.appendChild(bar); w.appendChild(lg);
+    } else if(v.type==='status'){
+      var su=el('ul','st'); (v.rows||[]).forEach(function(r){ var li=el('li'); li.appendChild(el('span',null,r.label)); li.appendChild(el('span','tag '+(r.state||'neutral'),r.tag||'')); su.appendChild(li); }); w.appendChild(su);
+    } else { return null; }
+    if(v.note) w.appendChild(el('p','note',v.note));
+    return w;
+  }
+
+  /* ---------- rendering ---------- */
+  function areaLabel(a){return '분야'+a+' · '+(AREAS[a]||'');}
+  function meta(it){
+    var m=el('div','meta');
+    m.appendChild(el('span','no',(it.tier===1?'TOP ':'#')+it.no));
+    m.appendChild(el('span','b '+(it.btype||'new'),'['+(it.badge||'')+']'));
+    if(it.area) m.appendChild(el('span','b area',areaLabel(it.area)));
+    if(it.area2) m.appendChild(el('span','b area','분야'+it.area2));
+    m.appendChild(el('span','b '+(it.urg==='now'?'now':'watch'), it.urg==='now'?'즉시 대응':'모니터링'));
+    return m;
+  }
+  function srcRow(it){
+    var r=el('div','row'); r.appendChild(el('span','lbl','원문 보기'));
+    (it.sources||[]).forEach(function(s){var u=safeUrl(s[1]); if(!u) return; var a=el('a','btn src',s[0]); a.href=u; a.target='_blank'; a.rel='noopener'; r.appendChild(a);});
+    return (it.sources||[]).length ? r : null;
+  }
+  function anaBox(it){
+    var a=it.analysis||{}; if(!ANA.some(function(p){return a[p[0]];})) return null;
+    var d=el('details','ana'); d.appendChild(el('summary',null,'상세 분석'));
+    var g=el('div','ana-grid hlx');
+    ANA.forEach(function(p){ if(!a[p[0]]) return; var sec=el('section'); sec.appendChild(el('h4',null,p[1])); sec.appendChild(rich(el('p'),a[p[0]])); g.appendChild(sec); });
+    d.appendChild(g); return d;
+  }
+  function askBtn(label, text){var b=el('button','btn ask',label); b.type='button'; b.addEventListener('click',function(){copy(text);}); return b;}
+  function edName(){ var e=curEntry(); return e ? (fmtDate(e.date)+' '+e.label) : ''; }
+  function reqText(it, kind){ return edName()+' Top '+it.no+'('+plain(it.title).slice(0,26)+'…) '+(kind==='memo'?'심층 메모':'고객 뉴스레터 초안')+' 작성해줘'; }
+  function append(parent, node){ if(node) parent.appendChild(node); }
+
+  var cards=[];
+  function renderData(){
+    var D=S.data; if(!D) return;
+    var e=curEntry();
+    $('edition').textContent = (D.date||'')+' · '+(D.edition||'');
+    $('title').textContent = (D.date||'')+' 보건의료·제약·법조 일일 브리핑';
+    rich(clear($('headline')), D.headline||'');
+    $('delta-note').textContent = D.legacy ? 'Google Docs 아카이브에서 옮겨 온 판입니다. 당시 기록에 상세 분석이 없던 항목은 요약만 표시됩니다.' : '이전 판과 겹치는 사안은 새로 확인된 사실만 [UPDATE]로 반영합니다. 전문지 원문은 검색 경유로 확인하며, 수치는 각 기사 기준입니다.';
+    var K=D.kpi||{};
+    function kpi(id,val,unit,sub){var k=$(id); var v=clear(k.querySelector('.val')); v.textContent=val==null?'—':String(val); if(unit && val!=='—' && val!=null){v.appendChild(el('small',null,unit));} k.querySelector('.sub').textContent=sub||'';}
+    kpi('kpi-count', K.count, '건', K.count_sub); kpi('kpi-today', K.today, '건', K.today_sub); kpi('kpi-dday', K.dday, '', K.dday_sub);
+    // schedule
+    var sb=clear($('sched-body'));
+    (D.schedule||[]).forEach(function(r){ var tr=el('tr'); var n=parseInt(String(r[1]||'').replace('D-',''),10); if((!isNaN(n)&&n<=3)||r[1]==='오늘') tr.className='hot'; tr.appendChild(el('td','d',r[0])); var td=el('td','dd'); td.appendChild(el('span',null,r[1])); tr.appendChild(td); tr.appendChild(el('td',null,r[2])); sb.appendChild(tr); });
+    $('sched-basis').textContent = e ? (fmtDate(e.date)+' 기준') : '';
+    // cards
+    var t1=clear($('t1list')), t2=clear($('t2list')); cards=[];
+    (D.items||[]).forEach(function(it){
+      var c=el('article','card '+(it.tier===1?'t1':'t2')+(it.urg==='now'?' u-now':'')); c.id='item-'+it.id;
+      c.appendChild(meta(it)); c.appendChild(el('h3',null,it.title));
+      if(it.tier===1){
+        (it.paras||[]).forEach(function(p){ c.appendChild(rich(el('p','hlx'),p)); });
+        if(it.viz && it.viz.length){ var vz=el('div','viz'); it.viz.forEach(function(v){append(vz,vizNode(v));}); c.appendChild(vz); }
+        if(it.actions && it.actions.length){ var ul=el('ul','actions hlx'); it.actions.forEach(function(a){ var li=el('li'); li.appendChild(el('b','k',a[0])); li.appendChild(document.createTextNode(' ')); rich(li,a[1]); ul.appendChild(li); }); c.appendChild(ul); }
+        append(c, srcRow(it)); append(c, anaBox(it));
+        var r=el('div','row'); r.appendChild(el('span','lbl','후속 작업'));
+        r.appendChild(askBtn('심층 메모 요청', reqText(it,'memo'))); r.appendChild(askBtn('뉴스레터 초안 요청', reqText(it,'news'))); c.appendChild(r);
+        t1.appendChild(c);
+      } else {
+        if(it.summary) c.appendChild(rich(el('p','sum'),it.summary));
+        if(it.viz && it.viz.length){ var vz2=el('div','viz'); it.viz.forEach(function(v){append(vz2,vizNode(v));}); c.appendChild(vz2); }
+        if(it.impl){ var im=el('div','impl hlx'); im.appendChild(el('b','k','실무 시사점')); rich(im,it.impl); c.appendChild(im); }
+        append(c, srcRow(it)); append(c, anaBox(it));
+        t2.appendChild(c);
+      }
+      cards.push({it:it,node:c});
+    });
+    // must
+    var ml=clear($('must-list'));
+    (D.must||[]).forEach(function(m){ var li=el('li'); li.appendChild(el('strong',null,m[0]+': ')); li.appendChild(rich(el('span'),m[1])); ml.appendChild(li); });
+    // follow-up
+    var fg=clear($('follow-grid'));
+    (D.items||[]).filter(function(i){return i.tier===1;}).forEach(function(it){
+      var f=el('div','fo'); var t=el('div','ttl'); t.appendChild(el('span','no','TOP '+it.no+' ')); t.appendChild(document.createTextNode(it.title)); f.appendChild(t);
+      var r=el('div','row'); r.appendChild(askBtn('심층 메모', reqText(it,'memo'))); r.appendChild(askBtn('뉴스레터 초안', reqText(it,'news'))); f.appendChild(r); fg.appendChild(f);
+    });
+    renderQuantSeg(); drawQuant(); drawUrg(); applyFilter();
+  }
+
+  /* ---------- filters ---------- */
+  function renderChips(){
+    var items=(S.data&&S.data.items)||[];
+    var ca=clear($('chips-area')), cf=clear($('chips-flag'));
+    function chip(label,n,pressed,fn){var b=el('button','chip'); b.type='button'; b.textContent=label; if(n!=null) b.appendChild(el('span','n',String(n))); b.setAttribute('aria-pressed',pressed?'true':'false'); b.addEventListener('click',fn); return b;}
+    function cnt(a){return items.filter(function(i){return a===0||i.area===a||i.area2===a;}).length;}
+    ca.appendChild(chip('전체',items.length,S.filter.area===0,function(){S.filter.area=0;applyFilter();}));
+    [1,2,3,4,5].forEach(function(a){ca.appendChild(chip('분야'+a+' '+AREAS[a],cnt(a),S.filter.area===a,function(){S.filter.area=(S.filter.area===a?0:a);applyFilter();}));});
+    cf.appendChild(chip('즉시 대응만',items.filter(function(i){return i.urg==='now';}).length,S.filter.now,function(){S.filter.now=!S.filter.now;applyFilter();}));
+    cf.appendChild(chip('NEW만',items.filter(function(i){return i.btype==='new';}).length,S.filter.isnew,function(){S.filter.isnew=!S.filter.isnew;applyFilter();}));
+  }
+  function applyFilter(){
+    store('hb-filter',S.filter); renderChips();
+    var shown=0,s1=0,s2=0, total=cards.length;
+    cards.forEach(function(c){var i=c.it; var ok=(S.filter.area===0||i.area===S.filter.area||i.area2===S.filter.area)&&(!S.filter.now||i.urg==='now')&&(!S.filter.isnew||i.btype==='new'); c.node.hidden=!ok; if(ok){shown++; if(i.tier===1) s1++; else s2++;}});
+    $('fcount').textContent='표시 '+shown+' / '+total+'건'; $('t1cnt').textContent=s1+'건 표시'; $('t2cnt').textContent=s2+'건 표시';
+    [['t1list',s1],['t2list',s2]].forEach(function(p){var box=$(p[0]); var ex=box.querySelector('.empty'); if(p[1]===0&&!ex&&total){box.appendChild(el('div','empty','선택한 조건에 해당하는 항목이 없습니다. 필터를 해제해 보세요.'));} else if(p[1]>0&&ex){ex.remove();}});
+  }
+
+  /* ---------- charts ---------- */
+  function drawUrg(){
+    var data={}, note='', e=curEntry(); [1,2,3,4,5].forEach(function(a){data[a]=[0,0];});
+    if(S.uMode==='today'){
+      ((S.data&&S.data.items)||[]).forEach(function(i){ if(data[i.area]) data[i.area][i.urg==='now'?0:1]++; });
+    } else if(e){
+      var end=new Date(e.date+'T00:00:00Z'), start=new Date(end.getTime()-6*864e5), n=0;
+      S.index.forEach(function(x){ var d=new Date(x.date+'T00:00:00Z'); if(d>=start && d<=end && x.createdAt<=e.createdAt && x.areaCounts){ n++; [1,2,3,4,5].forEach(function(a){ var c=x.areaCounts[a]||x.areaCounts[String(a)]||[0,0]; data[a][0]+=c[0]; data[a][1]+=c[1]; }); } });
+      note='최근 7일('+fmtDate(start.toISOString().slice(0,10))+'~'+fmtDate(e.date)+') 동안 저장된 '+n+'개 판의 선별 항목을 합산했습니다.';
+    }
+    var max=0, tn=0, tt=0; [1,2,3,4,5].forEach(function(a){ var s=data[a][0]+data[a][1]; max=Math.max(max,s); tn+=data[a][0]; tt+=s; });
+    max=Math.max(4, Math.ceil(max/5)*5);
+    bars($('u-chart'), [1,2,3,4,5].map(function(a){ var n=data[a][0], w=data[a][1]; return {label:'분야'+a+' '+AREAS[a], text:n+' / '+(n+w), segs:[{v:n,tone:'now',tip:'분야'+a+' 즉시 대응 '+n+'건'},{v:w,tone:'watch',tip:'분야'+a+' 모니터링 '+w+'건'}]}; }), max);
+    $('u-note').textContent = (S.uMode==='today' ? ('이 판 '+tt+'건 중 즉시 대응 '+tn+'건. 숫자는 즉시 대응 / 전체입니다.') : (note+' 합계 '+tt+'건, 즉시 대응 '+tn+'건.'));
+  }
+  function renderQuantSeg(){
+    var seg=clear($('q-seg')); var Q=(S.data&&S.data.quant)||[]; if(S.qIdx>=Q.length) S.qIdx=0;
+    $('chart-quant').hidden = !Q.length;
+    Q.forEach(function(q,i){ var b=el('button',null,q.label); b.type='button'; b.setAttribute('aria-pressed', i===S.qIdx?'true':'false'); b.addEventListener('click',function(){S.qIdx=i; renderQuantSeg(); drawQuant();}); seg.appendChild(b); });
+  }
+  function drawQuant(){
+    var Q=(S.data&&S.data.quant)||[]; var q=Q[S.qIdx]; if(!q){ clear($('q-chart')); $('q-note').textContent=''; return; }
+    var max=q.max||Math.max.apply(null,(q.rows||[]).map(function(r){return r.v||0;}).concat([1]));
+    bars($('q-chart'), (q.rows||[]).map(function(r){ return {label:r.label, text:r.text||(r.v+(q.unit||'')), segs:[{v:r.v, tone:r.tone||'accent', tip:r.label+' '+(r.text||r.v)}]}; }), max);
+    $('q-note').textContent=q.note||'';
+  }
+  $('u-today').addEventListener('click',function(){S.uMode='today'; this.setAttribute('aria-pressed','true'); $('u-7d').setAttribute('aria-pressed','false'); drawUrg();});
+  $('u-7d').addEventListener('click',function(){S.uMode='7d'; this.setAttribute('aria-pressed','true'); $('u-today').setAttribute('aria-pressed','false'); drawUrg();});
+
+  /* ---------- editions & archive ---------- */
+  function sorted(){ return S.index.slice().sort(function(a,b){ return a.createdAt<b.createdAt?1:(a.createdAt>b.createdAt?-1:0); }); }
+  function curEntry(){ for(var i=0;i<S.index.length;i++){ if(S.index[i].id===S.selId) return S.index[i]; } return null; }
+  var CACHE = {};
+  function getBriefing(id){
+    if(CACHE[id]) return Promise.resolve(CACHE[id]);
+    if(/^https?:/.test(location.protocol)) return fetch('data/briefings/'+encodeURIComponent(id)+'.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(b){ CACHE[id]=b; return b; });
+    return Promise.reject(new Error('not_found'));
+  }
+  function select(id, pinned){
+    if(!id) return;
+    S.selId=id; S.pinned=!!pinned;
+    try{ if(location.hash!=='#'+id) history.replaceState(null,'','#'+id); }catch(e){}
+    getBriefing(id).then(function(b){ if(S.selId!==id) return; if(b && b.data){ S.data=b.data; renderData(); } }, function(){ showNote('err','이 판의 본문 파일을 찾지 못했습니다(data/briefings/'+id+'.json).'); });
+    var e=curEntry(); if(e) S.month=e.date.slice(0,7);
+    renderToolbar(); renderArchive();
+  }
+  function renderToolbar(){
+    var list=sorted(), e=curEntry();
+    $('ed-cur').textContent = e ? (fmtDate(e.date)+' '+e.label) : '—';
+    var i=list.findIndex(function(x){return x.id===S.selId;});
+    $('ed-prev').disabled = i<0 || i>=list.length-1;
+    $('ed-next').disabled = i<=0;
+    $('ed-latest').hidden = !(i>0);
+  }
+  $('ed-prev').addEventListener('click',function(){var l=sorted(); var i=l.findIndex(function(x){return x.id===S.selId;}); if(i>=0&&i<l.length-1) select(l[i+1].id,true);});
+  $('ed-next').addEventListener('click',function(){var l=sorted(); var i=l.findIndex(function(x){return x.id===S.selId;}); if(i>0) select(l[i-1].id, i-1!==0);});
+  $('ed-latest').addEventListener('click',function(){var l=sorted(); if(l.length) select(l[0].id,false);});
+  $('btn-arch').addEventListener('click',function(){ var p=$('archive'); p.hidden=!p.hidden; this.setAttribute('aria-expanded', p.hidden?'false':'true'); store('hb-arch-open', !p.hidden); if(!p.hidden) renderArchive(); });
+  function renderArchive(){
+    var panel=$('archive'); if(panel.hidden) return;
+    var list=sorted(); $('arch-count').textContent = '저장된 판 '+list.length+'개';
+    var byDate={}; list.forEach(function(x){ (byDate[x.date]=byDate[x.date]||[]).push(x); });
+    var month = S.month || (list[0]?list[0].date.slice(0,7):kstNow().date.slice(0,7));
+    var y=+month.slice(0,4), m=+month.slice(5,7);
+    $('m-label').textContent = y+'년 '+m+'월';
+    var cal=clear($('cal')); WD.forEach(function(w){cal.appendChild(el('div','wd',w));});
+    var first=new Date(Date.UTC(y,m-1,1)).getUTCDay(), days=new Date(Date.UTC(y,m,0)).getUTCDate(), today=kstNow().date, sel=curEntry();
+    for(var i=0;i<first;i++) cal.appendChild(el('div'));
+    for(var d=1; d<=days; d++){
+      var iso=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'); var eds=byDate[iso]||[];
+      var b=el('button','day'+(eds.length?' has':'')+(sel&&sel.date===iso?' sel':'')+(iso===today?' today':'')); b.type='button';
+      b.appendChild(el('span',null,d)); var dots=el('span','dots'); eds.slice(0,3).forEach(function(){dots.appendChild(el('i'));}); b.appendChild(dots);
+      if(eds.length){ b.setAttribute('aria-label', iso+' 브리핑 '+eds.length+'개'); (function(eds){ b.addEventListener('click',function(){ var l=sorted(); select(eds[0].id, eds[0].id!==(l[0]&&l[0].id)); }); })(eds); }
+      else { b.disabled=true; b.setAttribute('aria-label', iso+' 기록 없음'); }
+      cal.appendChild(b);
+    }
+    var al=clear($('arch-list'));
+    var dayEds = sel ? (byDate[sel.date]||[]) : [];
+    if(dayEds.length){ al.appendChild(el('h3',null,fmtDate(sel.date)+'에 저장된 판')); dayEds.forEach(function(x){al.appendChild(edItem(x));}); }
+    al.appendChild(el('h3',null,'최근 판'));
+    list.slice(0,8).forEach(function(x){al.appendChild(edItem(x));});
+    if(!list.length) al.appendChild(el('p','skel','아직 저장된 판이 없습니다.'));
+  }
+  function edItem(x){
+    var b=el('button','ed-item'+(x.id===S.selId?' sel':'')); b.type='button';
+    b.appendChild(el('span','d',fmtDate(x.date))); b.appendChild(el('span','l',x.label+' · '+(x.count||0)+'건')); b.appendChild(el('span','h',x.headline||''));
+    b.addEventListener('click',function(){ var l=sorted(); select(x.id, x.id!==(l[0]&&l[0].id)); });
+    return b;
+  }
+  $('m-prev').addEventListener('click',function(){ var mm=S.month||kstNow().date.slice(0,7); var y=+mm.slice(0,4), m=+mm.slice(5,7)-1; if(m<1){m=12;y--;} S.month=y+'-'+String(m).padStart(2,'0'); renderArchive(); });
+  $('m-next').addEventListener('click',function(){ var mm=S.month||kstNow().date.slice(0,7); var y=+mm.slice(0,4), m=+mm.slice(5,7)+1; if(m>12){m=1;y++;} S.month=y+'-'+String(m).padStart(2,'0'); renderArchive(); });
+
+  /* ---------- notices ---------- */
+  function showNote(kind, msg, extra){ var b=clear($('upd-box')); b.className='notice'+(kind?(' '+kind):''); b.appendChild(el('p',null,msg)); if(extra) extra.forEach(function(x){b.appendChild(x);}); b.hidden=false; }
+  function hideNote(){ $('upd-box').hidden=true; }
+
+  /* ---------- import (JSON 가져오기) ---------- */
+  function buildIndex(b){ var ac={}; [1,2,3,4,5].forEach(function(a){ac[a]=[0,0];}); (b.data.items||[]).forEach(function(i){ if(ac[i.area]) ac[i.area][i.urg==='now'?0:1]++; }); return {id:b.id,date:b.date,edition:b.edition,label:b.label,createdAt:b.createdAt,headline:plain(b.data.headline||'').slice(0,200),count:(b.data.items||[]).length,areaCounts:ac}; }
+  function normalizeImport(obj){
+    var list = Array.isArray(obj) ? obj : (obj && obj.editions ? obj.editions : [obj]);
+    return list.map(function(x){
+      var b = (x && x.briefing) ? x.briefing : x;
+      if(!b || typeof b!=='object' || !b.data || !Array.isArray(b.data.items)) throw new Error('data.items 배열이 없습니다.');
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(b.date||'')) throw new Error('date(YYYY-MM-DD)가 없습니다.');
+      b.edition = String(b.edition||'am'); b.id = String(b.id || (b.date+'-'+b.edition));
+      if(!/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(b.id)) throw new Error('id 형식이 맞지 않습니다(예: 2026-11-25-am).');
+      b.label = String(b.label || (b.edition==='am'?'오전판':'수시')); b.createdAt = String(b.createdAt || new Date().toISOString());
+      return {b:b, ix: buildIndex(b)};
+    });
+  }
+  function impMsg(t, bad){ var m=$('imp-msg'); m.textContent=t; m.style.color = bad ? 'var(--now)' : 'var(--ok)'; }
+  $('btn-import').addEventListener('click', function(){ var p=$('import'); p.hidden=!p.hidden; if(!p.hidden) $('imp-text').focus(); });
+  $('imp-close').addEventListener('click', function(){ $('import').hidden=true; });
+  $('imp-file').addEventListener('change', function(){ var f=this.files&&this.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ $('imp-text').value=String(r.result||''); impMsg('파일을 읽었습니다. "저장하고 보기"를 누르세요.'); }; r.onerror=function(){ impMsg('파일을 읽지 못했습니다.', true); }; r.readAsText(f); });
+  $('imp-export').addEventListener('click', function(){ var e=curEntry(); if(!e||!S.data){ impMsg('복사할 판이 없습니다.', true); return; } copy(JSON.stringify({id:e.id,date:e.date,edition:e.edition,label:e.label,createdAt:e.createdAt,data:S.data})); });
+  $('imp-save').addEventListener('click', function(){
+    var raw=$('imp-text').value.trim().replace(/^```(?:json)?\s*|\s*```$/g,'');
+    var parsed; try{ parsed=JSON.parse(raw); }catch(e){ impMsg('JSON을 읽을 수 없습니다: '+e.message, true); return; }
+    var list; try{ list=normalizeImport(parsed); }catch(e){ impMsg(e.message, true); return; }
+    var btn=this; btn.disabled=true; impMsg('저장 중…');
+    saveEditions(list).then(function(){ btn.disabled=false; impMsg(list.length+'개 판을 저장했습니다.'); $('imp-text').value=''; select(list[0].b.id, true); }, function(err){ btn.disabled=false; impMsg('저장하지 못했습니다: '+(err&&(err.code||err.message)||'오류'), true); });
+  });
+  function localStore(){ return load('hb-editions') || {}; }
+  function saveEditions(list){
+    try{
+      var m=localStore();
+      list.forEach(function(x){ m[x.b.id]={index:x.ix, briefing:x.b}; CACHE[x.b.id]=x.b; });
+      localStorage.setItem('hb-editions', JSON.stringify(m));
+    }catch(e){ list.forEach(function(x){ CACHE[x.b.id]=x.b; }); }
+    list.forEach(function(x){ mergeIndex([x.ix]); });
+    return Promise.resolve();
+  }
+  function mergeIndex(arr){ var byId={}; S.index.forEach(function(x){byId[x.id]=x;}); (arr||[]).forEach(function(x){ if(x&&x.id&&x.date&&x.createdAt) byId[x.id]=x; }); S.index=Object.keys(byId).map(function(k){return byId[k];}); }
+
+  /* ---------- update now (웹훅) ---------- */
+  if(!CONFIG.updateWebhook){ $('btn-update').hidden=true; }
+  $('btn-update').addEventListener('click', function(){
+    var go=el('button','btn primary','요청 보내기'); go.type='button';
+    var no=el('button','btn','취소'); no.type='button'; no.addEventListener('click', hideNote);
+    go.addEventListener('click', function(){
+      go.disabled=true; no.disabled=true; var now=kstNow();
+      fetch(CONFIG.updateWebhook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({edition:'manual',requestedAt:now.date+' '+now.time})}).then(function(r){
+        if(!r.ok) throw new Error(r.status); showNote('ok', now.time+'에 업데이트를 요청했습니다. 작성이 끝나면 새 판이 추가됩니다(호스팅 위치에서 새로고침).');
+      }).catch(function(e){ showNote('err','요청을 보내지 못했습니다('+e.message+'). 웹훅 주소와 CORS 설정을 확인해 주세요.'); });
+    });
+    showNote('', '지금 시점 기준의 수시판 작성을 요청합니다.', [go,no]);
+  });
+
+  /* ---------- boot ---------- */
+  var sf=load('hb-filter'); if(sf) S.filter=Object.assign(S.filter,sf);
+  if(load('hb-arch-open')){ $('archive').hidden=false; $('btn-arch').setAttribute('aria-expanded','true'); }
+  if(CONFIG.archiveDocUrl){ var fa=$('doc-link'); if(fa){ fa.href=CONFIG.archiveDocUrl; fa.parentNode.hidden=false; } }
+  var wantHash = /^#\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(location.hash) ? location.hash.slice(1) : null;
+  function start(){
+    var list=sorted();
+    if(!list.length){ $('headline').textContent='아직 저장된 브리핑이 없습니다. "JSON 가져오기"로 Gemini 결과를 넣거나 data 폴더를 함께 호스팅하세요.'; renderToolbar(); renderArchive(); return; }
+    var tgt = wantHash && list.some(function(x){return x.id===wantHash;}) ? wantHash : list[0].id;
+    select(tgt, tgt!==list[0].id);
+  }
+  (function boot(){
+    try{ var emb=JSON.parse(document.getElementById('embedded-data').textContent||'{}'); (emb.editions||[]).forEach(function(x){ if(x.briefing&&x.index){ CACHE[x.index.id]=x.briefing; mergeIndex([x.index]); } }); }catch(e){}
+    var ls=localStore(); Object.keys(ls).forEach(function(k){ var x=ls[k]; if(x&&x.index&&x.briefing){ CACHE[k]=x.briefing; mergeIndex([x.index]); } });
+    if(/^https?:/.test(location.protocol)){
+      fetch('data/index.json',{cache:'no-store'}).then(function(r){ return r.ok ? r.json() : []; }).then(function(arr){ mergeIndex(Array.isArray(arr)?arr:[]); start(); }, function(){ start(); });
+    } else { start(); }
+  })();
+  window.addEventListener('hashchange', function(){ var h=location.hash.slice(1); if(h && h!==S.selId && S.index.some(function(x){return x.id===h;})){ var l=sorted(); select(h, h!==l[0].id); } });
+})();
+</script>
+
+</body>
+</html>

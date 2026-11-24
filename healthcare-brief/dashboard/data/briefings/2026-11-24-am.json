@@ -1,0 +1,556 @@
+{
+ "id": "2026-11-24-am",
+ "date": "2026-11-24",
+ "edition": "am",
+ "label": "오전판 09:22",
+ "createdAt": "2026-11-24T09:22:00+09:00",
+ "data": {
+  "date": "2026-11-24(화)",
+  "edition": "오전판 09:22 · 아카이브 이관",
+  "headline": "내일(11.25.) 기등재 약가 재평가 사전열람(차수조정·제외 건 제외)이 시작되고, 식약처가 세포·유전자치료제(CGT) 품질 보완 5,000건 분석을 공개한 가운데, 오늘(11.24.) 국회 복지위 법안소위(한의사 X-ray·교차고용 등)가 개회합니다.",
+  "kpi": {
+   "count": 20,
+   "count_sub": "Tier 1 5건 · Tier 2 15건 (NEW 18 · UPDATE 2)",
+   "today": "—",
+   "today_sub": "아카이브 이관판(별도 집계 없음)",
+   "dday": "오늘",
+   "dday_sub": "11.24.(화) 국회 복지위 법안소위(한의사 X-ray·교차고용·상비약·약물운전·OTC)"
+  },
+  "schedule": [
+   [
+    "11.24.(화)",
+    "오늘",
+    "국회 복지위 법안소위(한의사 X-ray·교차고용·상비약·약물운전·OTC), 복지부 수혈의학 포럼, 산업약사회 PV 교육"
+   ],
+   [
+    "11.25~26",
+    "D-1",
+    "기등재 약제 상한금액 재평가 결과 제약사별 사전열람(차수조정·제외 건 별도 심의)"
+   ],
+   [
+    "11.26.(목)",
+    "D-2",
+    "식약처 의약품·생물의약품 허가·심사 수수료 규정 행정예고 의견마감"
+   ],
+   [
+    "11.30.(월)",
+    "D-6",
+    "한국유니온제약 회생 감자 신주 상장 · 신테카바이오 카이메라 계약 해지"
+   ],
+   [
+    "12.1.(화)",
+    "D-7",
+    "국산 CAR-T 치료제 '림카토주' 건강보험 급여 적용(2억 8,001만 6,050원)"
+   ],
+   [
+    "12.3.(목)",
+    "D-9",
+    "약제급여평가위원회(약평위) 기등재 약가 재평가 결과 상정 예정"
+   ],
+   [
+    "12.6.(일)",
+    "D-12",
+    "복지부 「검체검사 위탁에 관한 기준」 개정안(공고 제2026-870호) 의견마감"
+   ],
+   [
+    "12.16.(수)",
+    "D-22",
+    "첨단바이오 관련 규칙 입법예고 의견마감"
+   ],
+   [
+    "12.23.(수)",
+    "D-29",
+    "약국 명칭·표시광고 제한 개정 약사법 시행"
+   ],
+   [
+    "12.24.(목)",
+    "D-30",
+    "비대면진료 본사업 및 관리 고시 시행"
+   ]
+  ],
+  "items": [
+   {
+    "id": "L1_1",
+    "tier": 1,
+    "no": 1,
+    "badge": "NEW · 24h",
+    "btype": "new",
+    "title": "기등재 약가 재평가 결과 내일(11.25.) 공개…차수조정·제외 건은 별도 심의",
+    "paras": [
+     "건강보험심사평가원이 내일(11.25.)부터 26일까지 제약사별로 기등재 의약품 상한금액 재평가 결과 사전열람을 진행합니다([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81006]]). 이번 열람에서는 1~4년 차 단계별 인하 금액, 기준요건 인정 여부 및 국산 원료 직접생산 가산 적용 결과를 확인할 수 있습니다.",
+     "다만 재평가 제외 및 차수조정 신청 건과 혁신형 제약기업 특례 기간 반영 일정은 이번 열람에서 빠지며, 12월 3일 약평위 상정 후 건보공단 2월 사전협상·3월 본협상을 거쳐 내년 4월 1일 인하를 목표로 합니다."
+    ],
+    "actions": [
+     [
+      "실무 액션",
+      "제약사 고객사에 11.25.~26. 사전열람 체크리스트(단순 기재오류 vs 기준요건 이의신청 구분) 안내 / 차수조정·제외 건 후속 약평위 심의 및 4.1. 인하 고시 전 집행정지·취소소송 대비."
+     ]
+    ],
+    "analysis": {
+     "bg": "**정책 배경**: 기등재 의약품 상한금액 재평가의 실무 집행 일정이 구체화되었습니다.",
+     "issue": "**법적 쟁점**: 이번 사전열람은 공식 처분이 아닌 사전 확인용이므로 단순 기재오류는 즉시 수정 요청하되, 기준요건·가산 적용 다툼은 후속 이의신청 절차를 통해 제기해야 합니다.",
+     "stake": "**이해관계자·리스크**: 차수조정·제외 신청 결과가 동시에 공개되지 않아 제약사들의 내년 매출 영향 시뮬레이션 불확실성이 큽니다.",
+     "next": "**향후 일정**: 11.25.~26. 사전열람 → 12.3. 약평위 상정 → 2027년 2월 사전협상 → 3월 본협상 → 4.1. 상한금액 인하 목표."
+    },
+    "area": 1,
+    "urg": "now",
+    "sources": [
+     [
+      "히트뉴스",
+      "https://www.hitnews.co.kr/news/articleView.html?idxno=81006"
+     ]
+    ]
+   },
+   {
+    "id": "L1_2",
+    "tier": 1,
+    "no": 2,
+    "badge": "NEW · 24h",
+    "btype": "new",
+    "title": "세포·유전자치료제(CGT) 품질 보완 5,000건…개발사 발목 잡은 CMC·IMPD 오류",
+    "paras": [
+     "식약처 세포유전자치료과가 최근 8년간 세포치료제 141건(보완 약 2,300건)을 포함해 CGT 신청 민원 321건에서 확인된 약 5,000건의 품질 보완 사례 분석 결과를 공개했습니다([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81028]]).",
+     "바이러스 오염 시험을 배양 후·세척 전이 아닌 세척 후 검체로 시행해 검출 한계를 벗어난 사례나, 임상시험용 의약품 품질자료(IMPD)와 첨부자료 제조공정이 불일치한 사례가 다수였으며, 식약처는 자가점검 체크리스트를 배포할 계획입니다."
+    ],
+    "actions": [
+     [
+      "실무 액션",
+      "첨단바이오·CGT 개발사 대상 식약처 신규 품질 체크리스트 기반 IND 사전 검수 자문 제안 / 검체 채취 시점·IMPD 정합성 필수 확인."
+     ]
+    ],
+    "analysis": {
+     "bg": "**정책 배경**: 11.23. 식약처 바이오의약품 인허가 지원 워크숍([[정책브리핑|https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790265&pWise=main&pWiseMain=L5]])에 이어 5,000건 보완 데이터를 정밀 공개했습니다.",
+     "issue": "**법적 쟁점**: 첨단바이오법상 IMPD와 첨부자료 불일치는 자료 신뢰성 결여로 보완·반려 사유가 되며, 11.26. 마감되는 수수료 인상안(신규생물 2,071만 원)과 맞물려 보완 비용이 커집니다.",
+     "stake": "**업계 리스크**: 재제조·재시험 시 IND 승인이 수개월 지연됩니다.",
+     "next": "**향후 대응**: IND 제출 전 식약처 체크리스트('예·아니요·해당 없음') 기반 공정·밸리데이션·IMPD 교차 검증 필수."
+    },
+    "area": 2,
+    "urg": "now",
+    "sources": [
+     [
+      "히트뉴스",
+      "https://www.hitnews.co.kr/news/articleView.html?idxno=81028"
+     ],
+     [
+      "정책브리핑",
+      "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790265&pWise=main&pWiseMain=L5"
+     ]
+    ]
+   },
+   {
+    "id": "L1_3",
+    "tier": 1,
+    "no": 3,
+    "badge": "UPDATE · 후속",
+    "btype": "update",
+    "title": "오늘(11.24.) 복지위 법안소위 개회: 복지부 한의사 X-ray \"신중검토\" · 의약계 총력전",
+    "paras": [
+     "오늘(11.24.) 국회 복지위 법안소위가 열리는 가운데, 보건복지부가 한의사 X-ray 사용 허용 의료법 개정안에 \"신중검토\" 입장을 유지하고 있고([[의협신문|https://www.doctorsnews.co.kr/news/articleView.html?idxno=200186]]), 의협은 오늘 국회 앞 시위·궐기대회 경고로 맞서고 있습니다([[한국의약통신|https://www.kmpnews.co.kr/news/articleView.html?idxno=74357]]).",
+     "약사회 역시 교차고용·편의점약 확대 등에 대해 \"취약지 해법은 법 개정 없이 공공심야약국으로 가능하다\"며 소위 위원 막판 설득에 총력을 기울이고 있습니다([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549668]], [[메디게이트뉴스|https://www.medigatenews.com/news/2978466328]])."
+    ],
+    "actions": [
+     [
+      "실무 액션",
+      "오늘(11.24.) 오후 소위 통과·보류 결과 확인 후 의료법 제27조·약사법 제21조/제44조의2 자문·강의 교안 즉시 업데이트."
+     ]
+    ],
+    "analysis": {
+     "bg": "**배경·동향**: 복지부 신중검토 입장 유지 속에 의·한·약 직역 단체가 국회 앞에서 막판 여론전을 벌이고 있습니다.",
+     "issue": "**법적 쟁점**: 한의사 X-ray는 의료법 제27조·안전관리규칙 개정이 수반되며, 교차고용 금지법은 한약사 개설 약국의 약사 고용·조제 범위를 제한합니다.",
+     "stake": "**전망·대응**: 계속심사 vs 수정대안 표결 여부에 따라 즉각적인 직역 갈등 및 후속 입법 대응이 필요합니다."
+    },
+    "area": 4,
+    "urg": "now",
+    "sources": [
+     [
+      "의협신문",
+      "https://www.doctorsnews.co.kr/news/articleView.html?idxno=200186"
+     ],
+     [
+      "한국의약통신",
+      "https://www.kmpnews.co.kr/news/articleView.html?idxno=74357"
+     ],
+     [
+      "약사공론",
+      "https://www.kpanews.co.kr/news/articleView.html?idxno=549668"
+     ],
+     [
+      "메디게이트뉴스",
+      "https://www.medigatenews.com/news/2978466328"
+     ]
+    ]
+   },
+   {
+    "id": "L1_4",
+    "tier": 1,
+    "no": 4,
+    "badge": "NEW · 24h",
+    "btype": "new",
+    "title": "\"톡신 국가핵심기술 해제 심의, '경과규정' 이유로 멈출 근거 없어\"…3년 8개월 공방",
+    "paras": [
+     "보툴리눔 톡신 국가핵심기술 지정 해제 논의가 3년 8개월째 지연되는 가운데, 산업부가 \"법률상 경과규정 개정 후 해제 여부를 검토하겠다\"고 밝히면서 입법 지연 시 해제 심의가 무기한 표류할 수 있다는 비판이 제기됐습니다([[팜뉴스|https://www.pharmnews.com/news/articleView.html?idxno=307961]]).",
+     "최근 3년 톡신 수출 승인·신고 평균 소요일은 2023년 74일 → 2024년 61일 → 2025년 58일(최장 183일)로 집계돼 해외 임상·기술이전의 부담으로 작용하고 있습니다."
+    ],
+    "actions": [
+     [
+      "실무 액션",
+      "톡신·에스테틱 고객사 해외 임상 시료 반출·기술이전 시 산업기술보호법상 수출 승인(평균 58일) 및 지난 6월 간소화 지침(심의기간 약 30일 단축) 활용 전략 자문."
+     ]
+    ],
+    "analysis": {
+     "bg": "**현황**: 2025년 수출 신청 51건 중 47건 승인(불승인 0건)됐으나 평균 58일 소요가 해외 사업 속도를 저해합니다.",
+     "issue": "**법적 쟁점**: 경과규정 입법은 국회 권한이고 해제 심의는 산업부·전문위 행정 절차인데, 국회 계류 시(22대 임기 2028.5.) 행정 심의까지 멈추는 것이 타당한지가 쟁점입니다.",
+     "stake": "**대응**: 예외적 수출(특허소송 대응·해외 인허가) 간소화 절차를 적극 활용해 리드타임을 단축해야 합니다."
+    },
+    "area": 5,
+    "urg": "watch",
+    "sources": [
+     [
+      "팜뉴스",
+      "https://www.pharmnews.com/news/articleView.html?idxno=307961"
+     ]
+    ]
+   },
+   {
+    "id": "L1_5",
+    "tier": 1,
+    "no": 5,
+    "badge": "NEW · 24h",
+    "btype": "new",
+    "title": "신장암 2차 치료제 '카보메틱스' 급여 확대 & 국가신약개발 58개 과제(항암 중심) 선정",
+    "paras": [
+     "진행성 신장암 2차 치료제 카보메틱스의 건강보험 급여 범위가 확대됐고([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81026]]), 국가신약개발사업단이 선정한 항암제 중심 58개 신규 과제가 공개되었습니다([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81013]])."
+    ],
+    "actions": [
+     [
+      "실무 액션",
+      "국가신약개발 58개 과제 선정 기업 대상 국가연구개발혁신법상 표준협약·연구수당 비임금성(대법원 2023다311733)·기술료 정산 자문 기회 포착."
+     ]
+    ],
+    "analysis": {},
+    "area": 1,
+    "urg": "watch",
+    "sources": [
+     [
+      "히트뉴스",
+      "https://www.hitnews.co.kr/news/articleView.html?idxno=81026"
+     ],
+     [
+      "히트뉴스",
+      "https://www.hitnews.co.kr/news/articleView.html?idxno=81013"
+     ]
+    ]
+   },
+   {
+    "id": "L1_6",
+    "tier": 2,
+    "no": 6,
+    "badge": "NEW · 심평원",
+    "btype": "new",
+    "title": "「2026년 보건의료 빅데이터 미래포럼」 개최 & \"재택의료 성과, 데이터·평가로 뒷받침\"",
+    "summary": "가명정보 결합 및 재택의료 수가 평가 기준 자문 연계([[심평원|https://www.hira.or.kr/bbsDummy.do?WT.gnb=%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C&pgmid=HIRAA020041000100]]).",
+    "analysis": {},
+    "area": 1,
+    "urg": "watch",
+    "sources": [
+     [
+      "심평원",
+      "https://www.hira.or.kr/bbsDummy.do?WT.gnb=%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C&pgmid=HIRAA020041000100"
+     ]
+    ]
+   },
+   {
+    "id": "L1_7",
+    "tier": 2,
+    "no": 7,
+    "badge": "NEW · 약사회",
+    "btype": "new",
+    "title": "국회 토론회: 청소년 OTC 과다복용(타이레놀) & 창고형·편의점약 안전장치 촉구",
+    "summary": "일반의약품 중점관리 법안 발의 예고에 따른 OTC 규제 모니터링([[팜뉴스|https://www.pharmnews.com/news/articleView.html?idxno=308233]], [[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549621]]).",
+    "analysis": {},
+    "area": 4,
+    "urg": "watch",
+    "sources": [
+     [
+      "팜뉴스",
+      "https://www.pharmnews.com/news/articleView.html?idxno=308233"
+     ],
+     [
+      "약사공론",
+      "https://www.kpanews.co.kr/news/articleView.html?idxno=549621"
+     ]
+    ]
+   },
+   {
+    "id": "L1_8",
+    "tier": 2,
+    "no": 8,
+    "badge": "NEW · 약사회",
+    "btype": "new",
+    "title": "국회 앞 릴레이집회 432일차: \"상비약보다 공공심야약국 확대(79.6% vs 14.1%)\"",
+    "summary": "공공심야약국 지원 확대 vs 편의점 상비약 확대 대립 구도([[약사공론|https://www.kpanews.co.kr/news/articleView.html?idxno=549652]]).",
+    "analysis": {},
+    "area": 4,
+    "urg": "watch",
+    "sources": [
+     [
+      "약사공론",
+      "https://www.kpanews.co.kr/news/articleView.html?idxno=549652"
+     ]
+    ]
+   },
+   {
+    "id": "L1_9",
+    "tier": 2,
+    "no": 9,
+    "badge": "NEW · PV",
+    "btype": "new",
+    "title": "한국산업약사회 'PV(약물감시) 업무 역량강화교육' 오늘(11.24. 13:30) 개최",
+    "summary": "임상·시판후 안전성 관리 및 RMP 작성 실무 점검([[팜뉴스|https://www.pharmnews.com/news/articleView.html?idxno=307392]]).",
+    "analysis": {},
+    "area": 2,
+    "urg": "watch",
+    "sources": [
+     [
+      "팜뉴스",
+      "https://www.pharmnews.com/news/articleView.html?idxno=307392"
+     ]
+    ]
+   },
+   {
+    "id": "L1_10",
+    "tier": 2,
+    "no": 10,
+    "badge": "NEW · 공시",
+    "btype": "new",
+    "title": "큐리언트 유상증자 확정 발행가 9,940원·조달액 감소(11.23.)",
+    "summary": "발행가 하락에 따른 증권신고서·R&D 자금계획 변경 자문([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81022]]).",
+    "analysis": {},
+    "area": 5,
+    "urg": "watch",
+    "sources": [
+     [
+      "히트뉴스",
+      "https://www.hitnews.co.kr/news/articleView.html?idxno=81022"
+     ]
+    ]
+   },
+   {
+    "id": "L1_11",
+    "tier": 2,
+    "no": 11,
+    "badge": "NEW · 임상",
+    "btype": "new",
+    "title": "한국유나이티드제약, 무릎 골관절염 서방형 'USI002' 국내 3상 IND 신청",
+    "summary": "유엔에스바이오와 공동개발(임상 의뢰자 분리) 계약·배상 책임 체크([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81022]]).",
+    "analysis": {},
+    "area": 2,
+    "urg": "watch",
+    "sources": [
+     [
+      "히트뉴스",
+      "https://www.hitnews.co.kr/news/articleView.html?idxno=81022"
+     ]
+    ]
+   },
+   {
+    "id": "L1_12",
+    "tier": 2,
+    "no": 12,
+    "badge": "NEW · 임상",
+    "btype": "new",
+    "title": "지아이이노베이션, 노화 생체지표 임상 'GIANTS-1' 국내 2a상 대상자·기간 확대",
+    "summary": "15명→30명, 11개월→28개월 변경 승인 신청에 따른 IRB 재심의·재동의([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81022]]).",
+    "analysis": {},
+    "area": 2,
+    "urg": "watch",
+    "sources": [
+     [
+      "히트뉴스",
+      "https://www.hitnews.co.kr/news/articleView.html?idxno=81022"
+     ]
+    ]
+   },
+   {
+    "id": "L1_13",
+    "tier": 2,
+    "no": 13,
+    "badge": "NEW · 임상",
+    "btype": "new",
+    "title": "에임드바이오, 항암 후보물질 'AMB303' 미국 FDA 1상 IND 신청",
+    "summary": "FDA 제출 자료 영속성·실사 대비([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81022]]).",
+    "analysis": {},
+    "area": 2,
+    "urg": "watch",
+    "sources": [
+     [
+      "히트뉴스",
+      "https://www.hitnews.co.kr/news/articleView.html?idxno=81022"
+     ]
+    ]
+   },
+   {
+    "id": "L1_14",
+    "tier": 2,
+    "no": 14,
+    "badge": "NEW · 분쟁",
+    "btype": "new",
+    "title": "셀리드 경영권 분쟁 소송…서울중앙지법 이사회 의사록 열람·등사 허가 신청",
+    "summary": "상법 제391조의3 정당한 목적·영업비밀 방어 논리([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81022]]).",
+    "analysis": {},
+    "area": 5,
+    "urg": "watch",
+    "sources": [
+     [
+      "히트뉴스",
+      "https://www.hitnews.co.kr/news/articleView.html?idxno=81022"
+     ]
+    ]
+   },
+   {
+    "id": "L1_15",
+    "tier": 2,
+    "no": 15,
+    "badge": "NEW · 공시",
+    "btype": "new",
+    "title": "한스바이오메드 매출 1,362억(51.7%↑) 흑자전환 & 케이엠제약 부동산 113억 양도",
+    "summary": "유형자산 매각 이사회·주총 결의 요건 점검([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81022]]).",
+    "analysis": {},
+    "area": 5,
+    "urg": "watch",
+    "sources": [
+     [
+      "히트뉴스",
+      "https://www.hitnews.co.kr/news/articleView.html?idxno=81022"
+     ]
+    ]
+   },
+   {
+    "id": "L1_16",
+    "tier": 2,
+    "no": 16,
+    "badge": "NEW · 공시",
+    "btype": "new",
+    "title": "셀비온 250억 CB 전환가액 하향(3만 641원) & 넥스트앤바이오 콜마홀딩스 40억 차입",
+    "summary": "리픽싱 한도 및 계열사 자금거래 부당지원 리스크 점검([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81022]]).",
+    "analysis": {},
+    "area": 5,
+    "urg": "watch",
+    "sources": [
+     [
+      "히트뉴스",
+      "https://www.hitnews.co.kr/news/articleView.html?idxno=81022"
+     ]
+    ]
+   },
+   {
+    "id": "L1_17",
+    "tier": 2,
+    "no": 17,
+    "badge": "NEW · IR",
+    "btype": "new",
+    "title": "리가켐바이오, 오늘(11.24.)~12.2. 서울·홍콩 글로벌 기관투자자 IR 개시",
+    "summary": "기술이전 협상 중 공정공시 위반 방지 및 NDA 준수([[히트뉴스|https://www.hitnews.co.kr/news/articleView.html?idxno=81022]]).",
+    "analysis": {},
+    "area": 5,
+    "urg": "watch",
+    "sources": [
+     [
+      "히트뉴스",
+      "https://www.hitnews.co.kr/news/articleView.html?idxno=81022"
+     ]
+    ]
+   },
+   {
+    "id": "L1_18",
+    "tier": 2,
+    "no": 18,
+    "badge": "NEW · 제네릭",
+    "btype": "new",
+    "title": "유유제약 라미실 철수 공백 '유미실정' 출시 & 질경이 화장품 바이오소재 참전",
+    "summary": "오리지널 철수 시장 제네릭 허가 전략 및 화장품법 원료 표시광고 규제([[히트뉴스 유미실|https://www.hitnews.co.kr/news/articleView.html?idxno=81031]], [[히트뉴스 질경이|https://www.hitnews.co.kr/news/articleView.html?idxno=81030]]).",
+    "analysis": {},
+    "area": 2,
+    "urg": "watch",
+    "sources": [
+     [
+      "히트뉴스 유미실",
+      "https://www.hitnews.co.kr/news/articleView.html?idxno=81031"
+     ],
+     [
+      "히트뉴스 질경이",
+      "https://www.hitnews.co.kr/news/articleView.html?idxno=81030"
+     ]
+    ]
+   },
+   {
+    "id": "L1_19",
+    "tier": 2,
+    "no": 19,
+    "badge": "NEW · 법조",
+    "btype": "new",
+    "title": "태평양 민혜영 전 공정위 기업집단정책과장 영입 & 전임 변협회장 협의회 성명",
+    "summary": "제약·바이오 계열사 공정위 일감몰아주기·부당지원 조사 대응 트렌드([[법률신문 태평양|https://www.lawtimes.co.kr/news/articleView.html?idxno=229893]], [[법률신문 성명|https://www.lawtimes.co.kr/news/articleView.html?idxno=229887]]).",
+    "analysis": {},
+    "area": 3,
+    "urg": "watch",
+    "sources": [
+     [
+      "법률신문 태평양",
+      "https://www.lawtimes.co.kr/news/articleView.html?idxno=229893"
+     ],
+     [
+      "법률신문 성명",
+      "https://www.lawtimes.co.kr/news/articleView.html?idxno=229887"
+     ]
+    ]
+   },
+   {
+    "id": "L1_20",
+    "tier": 2,
+    "no": 20,
+    "badge": "UPDATE · 포럼/마감",
+    "btype": "update",
+    "title": "오늘(11.24.) 복지부 수혈의학 포럼 개최 & 11.26.(D-2) 식약처 수수료 행정예고 마감",
+    "summary": "시행 전 기존 수수료 적용 접수 건 최종 확인([[정책브리핑|https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790320&pWise=sub&pWiseSub=C5]], [[메디포뉴스|https://www.medifonews.com/news/article.html?no=218539]]).",
+    "analysis": {},
+    "area": 2,
+    "urg": "now",
+    "sources": [
+     [
+      "정책브리핑",
+      "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790320&pWise=sub&pWiseSub=C5"
+     ],
+     [
+      "메디포뉴스",
+      "https://www.medifonews.com/news/article.html?no=218539"
+     ]
+    ]
+   }
+  ],
+  "must": [
+   [
+    "내일(11.25., D-1) 기등재 약가 재평가 사전열람",
+    "차수조정·제외 신청 건은 빠지며, 1~4년 차 인하액·가산 결과 확인 후 실체적 이견은 후속 이의신청으로 다퉈야 함."
+   ],
+   [
+    "오늘(11.24.) 복지위 법안소위 개회",
+    "복지부 한의사 X-ray '신중검토' 유지 속 의·한·약 직역 충돌 결과 즉시 모니터링 필요."
+   ],
+   [
+    "식약처 CGT 품질보완 5,000건 분석 공개",
+    "바이러스 시험 채취 시점 오류·IMPD 불일치가 주원인이므로 식약처 신규 체크리스트 기반 IND 사전 검수 제안."
+   ],
+   [
+    "톡신 국가핵심기술 해제 심의 3년 8개월 지연 공방",
+    "평균 58일·최장 183일 수출 승인 부담 속 산업부 간소화 지침(약 30일 단축) 적극 활용."
+   ],
+   [
+    "11.26.(D-2) 수수료 행정예고 마감 & 제약공시 집중",
+    "수수료 인상 마감(D-2)과 셀리드 경영권 분쟁·큐리언트 유증·카보메틱스 급여 확대 동시 점검."
+   ]
+  ],
+  "quant": [],
+  "legacy": true
+ }
+}

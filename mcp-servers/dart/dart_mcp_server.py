@@ -47,6 +47,9 @@ VIEWER_URL = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo={rcept_no}"
 USER_AGENT = f"dart-mcp/{SERVER_VERSION}"
 
 CORP_CACHE_TTL_SECONDS = 24 * 3600
+# MCP clients commonly give up on a tool call after about 60 seconds, so slow downloads keep
+# running in the background and a call waits for them at most this long.
+TOOL_WAIT_SECONDS = 40.0
 DOC_CACHE_MAX_FILES = 30
 MAX_OUTPUT_CHARS = 30000
 
@@ -230,7 +233,7 @@ def api_key() -> str:
     return key
 
 
-def http_get(endpoint: str, params: Dict[str, Any], timeout: float = 30.0, attempts: int = 3) -> bytes:
+def http_get(endpoint: str, params: Dict[str, Any], timeout: float = 20.0, attempts: int = 2) -> bytes:
     query = {k: v for k, v in params.items() if v not in (None, "")}
     query["crtfc_key"] = api_key()
     url = API_BASE + endpoint + "?" + urllib.parse.urlencode(query)
@@ -395,32 +398,45 @@ class CorpDirectory:
         finally:
             self._refresh_lock.release()
 
+    @property
+    def refreshing(self) -> bool:
+        return self._refresh_lock.locked()
+
+    def start_refresh(self) -> None:
+        """Download the list in a background thread unless a download is already running."""
+        if not self.refreshing:
+            threading.Thread(target=self.refresh, name="corp-refresh", daemon=True).start()
+            time.sleep(0.05)  # let the thread take the lock so `refreshing` is accurate
+
     def start_background(self) -> None:
         """Load the disk cache and refresh it in the background when stale."""
         has_cache = self._load_from_disk()
         if not has_cache or time.time() - self._fetched_at > CORP_CACHE_TTL_SECONDS:
-            threading.Thread(target=self.refresh, name="corp-refresh", daemon=True).start()
+            self.start_refresh()
 
-    def ensure(self, force_refresh: bool = False) -> None:
-        if force_refresh:
-            self.refresh()
-            if self._last_error:
-                raise ToolError(f"회사 고유번호 목록을 내려받지 못했습니다: {self._last_error}")
-            return
-        if self._loaded.is_set():
+    def ensure(self) -> None:
+        """Make the list available, waiting at most TOOL_WAIT_SECONDS for a download."""
+        if self._loaded.is_set() or self._load_from_disk():
             if time.time() - self._fetched_at > CORP_CACHE_TTL_SECONDS:
-                threading.Thread(target=self.refresh, name="corp-refresh", daemon=True).start()
+                self.start_refresh()  # serve the stale list meanwhile
             return
-        if not self._load_from_disk():
-            # Download in this thread unless one is already running, then wait for it.
-            self.refresh()
-            self._loaded.wait(timeout=420)
-        if not self._loaded.is_set():
+        api_key()  # fail fast, with the key message, when no key is configured
+        self.start_refresh()
+        deadline = time.time() + TOOL_WAIT_SECONDS
+        while not self._loaded.is_set() and self.refreshing and time.time() < deadline:
+            self._loaded.wait(timeout=1.0)
+        if self._loaded.is_set():
+            return
+        if self.refreshing:
             raise ToolError(
-                "회사 고유번호 목록(corpCode.xml)을 아직 내려받지 못했습니다"
-                + (f": {self._last_error}" if self._last_error else "")
-                + ". 잠시 후 다시 시도하세요."
+                "회사 고유번호 목록(약 12만 건)을 내려받는 중입니다. 네트워크 상황에 따라 1~4분 걸리니 잠시 후 같은 요청을 다시 보내 주세요. "
+                "그동안에도 고유번호(8자리)를 직접 넣는 호출은 바로 처리됩니다."
             )
+        raise ToolError(
+            "회사 고유번호 목록(corpCode.xml)을 내려받지 못했습니다"
+            + (f": {self._last_error}" if self._last_error else "")
+            + ". 잠시 후 다시 시도하세요."
+        )
 
     def search(self, query: str, listed_only: bool, limit: int) -> List[Corp]:
         self.ensure()
@@ -564,13 +580,37 @@ def _doc_title(markup: str) -> str:
 
 _doc_lock = threading.Lock()
 _doc_memory: Dict[str, List[Dict[str, Any]]] = {}
+_doc_jobs: Dict[str, "concurrent.futures.Future[List[Dict[str, Any]]]"] = {}
+_doc_pool = concurrent.futures.ThreadPoolExecutor(max_workers=2, thread_name_prefix="doc")
 
 
 def load_document(rcept_no: str) -> List[Dict[str, Any]]:
-    """Return the files in a disclosure as [{name, title, text}], main document first."""
+    """Return the files in a disclosure as [{name, title, text}], main document first.
+
+    Large filings can take longer to download than a client waits for a tool call, so the
+    download runs in the background and a repeated call picks up the finished result.
+    """
     with _doc_lock:
         if rcept_no in _doc_memory:
             return _doc_memory[rcept_no]
+        job = _doc_jobs.get(rcept_no)
+        if job is None or (job.done() and job.exception() is not None):
+            api_key()
+            job = _doc_pool.submit(_fetch_document, rcept_no)
+            _doc_jobs[rcept_no] = job
+    try:
+        return job.result(timeout=TOOL_WAIT_SECONDS)
+    except concurrent.futures.TimeoutError:
+        raise ToolError(
+            f"공시서류(접수번호 {rcept_no})를 내려받는 중입니다. 용량이 큰 보고서는 1분 이상 걸릴 수 있으니 잠시 후 같은 요청을 다시 보내 주세요."
+        ) from None
+    finally:
+        if job.done():
+            with _doc_lock:
+                _doc_jobs.pop(rcept_no, None)
+
+
+def _fetch_document(rcept_no: str) -> List[Dict[str, Any]]:
     doc_dir = cache_dir() / "documents"
     doc_dir.mkdir(exist_ok=True)
     zip_path = doc_dir / f"{rcept_no}.zip"
@@ -709,17 +749,23 @@ def tool_search_company(args: Dict[str, Any]) -> str:
     query = str(require(args, "query"))
     listed_only = bool(args.get("listed_only", False))
     limit = clamp_int(args.get("limit"), "limit", 20, 1, 100)
+    note = None
     if args.get("refresh"):
-        CORPS.ensure(force_refresh=True)
+        api_key()
+        CORPS.start_refresh()
+        note = "회사 목록 갱신을 백그라운드에서 시작했습니다. 1~4분 뒤 다시 검색하면 최신 목록이 반영됩니다."
     matches = CORPS.search(query, listed_only, limit)
     if not matches:
-        return f"'{query}'와 일치하는 회사가 없습니다. 띄어쓰기·약칭을 바꾸거나 영문명·종목코드로 다시 검색해 보세요."
+        return f"'{query}'와 일치하는 회사가 없습니다. 띄어쓰기·약칭을 바꾸거나 영문명·종목코드로 다시 검색해 보세요." + (f" ({note})" if note else "")
     rows = []
     for corp in matches:
         row = CORPS.public(corp)
         row["listed"] = bool(corp.get("stock_code"))
         rows.append(row)
-    return render({"query": query, "count": len(rows), "companies": rows})
+    result: Dict[str, Any] = {"query": query, "count": len(rows), "companies": rows}
+    if note:
+        result["note"] = note
+    return render(result)
 
 
 def tool_company_overview(args: Dict[str, Any]) -> str:

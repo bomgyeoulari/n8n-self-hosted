@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "dart": {
+      "type": "stdio",
+      "command": "python3",
+      "args": ["mcp-servers/dart/dart_mcp_server.py"],
+      "env": {
+        "DART_API_KEY": "${DART_API_KEY:-}"
+      }
+    }
+  }
+}

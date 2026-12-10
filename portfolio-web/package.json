@@ -1,0 +1,9 @@
+{
+  "name": "portfolio-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "계좌 통합 포트폴리오 대시보드 + ChatGPT 구성종목 분석",
+  "main": "server.js",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.js" }
+}

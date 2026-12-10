@@ -1,0 +1,7 @@
+.env
+data/portfolio.json
+data/live.json
+data/state.json
+data/history.json
+data/.kis-token.json
+data/*.tmp

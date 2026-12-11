@@ -1,9 +1,9 @@
 {
   "name": "portfolio-web",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "계좌 통합 포트폴리오 대시보드 + ChatGPT 구성종목 분석",
+  "description": "여러 증권 계좌를 한 화면에서 — 시세·잔고 연동, 원칙 점검, 리밸런싱, 스트레스 테스트, 목표·세금, ChatGPT 분석",
   "main": "server.js",
   "engines": { "node": ">=18" },
-  "scripts": { "start": "node server.js" }
+  "scripts": { "start": "node server.js", "check": "node --check server.js && for f in lib/*.js public/js/*.js; do node --check $f || exit 1; done" }
 }

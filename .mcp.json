@@ -3,9 +3,18 @@
     "dart": {
       "type": "stdio",
       "command": "python3",
-      "args": ["mcp-servers/dart/dart_mcp_server.py"],
+      "args": [
+        "mcp-servers/dart/dart_mcp_server.py"
+      ],
       "env": {
         "DART_API_KEY": "${DART_API_KEY:-}"
+      }
+    },
+    "21st": {
+      "type": "http",
+      "url": "https://21st.dev/api/mcp",
+      "headers": {
+        "x-api-key": "${API_KEY_21ST}"
       }
     }
   }
